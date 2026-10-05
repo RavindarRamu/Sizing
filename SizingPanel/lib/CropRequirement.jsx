@@ -100,7 +100,7 @@ function applyAspectRatio(doc, aspectRatio) {
     }
     var heightPx = doc.height.as ? doc.height.as("px") : Number(doc.height);
     var targetWidth = heightPx * ratio;
-    Utils.resizeCanvasWithAlignment(doc, targetWidth, heightPx, "center", "center");
+    Utils.resizeCanvasWithAlignment(targetWidth, heightPx, "center", "center");
 }
 
 /**
@@ -131,7 +131,7 @@ function hasNoMarginData(csvRow) {
  * shoulders/arms outside a 4:5-cropped torso shot) rather than leaving the
  * full original photo width in the final canvas.
  */
-function applyCsvDerivedAspectRatio(doc, csvRow) {
+function applyCsvDerivedAspectRatio(doc, csvRow, selectionType) {
     var targetWidth = parseFloat(csvRow.Width);
     var targetHeight = parseFloat(csvRow.Height);
     if (!targetWidth || !targetHeight) {
@@ -152,7 +152,11 @@ function applyCsvDerivedAspectRatio(doc, csvRow) {
     // subject's actual bounds to center on instead.
     var centerXPx = widthPx / 2;
     try {
-        executeAction(stringIDToTypeID("autoCutout"), undefined, DialogModes.NO);
+        if (selectionType === SELECTION_TYPE.OL_CHANNEL) {
+            loadSelectionFromChannel(doc, Config.OL_CHANNEL_NAME);
+        } else {
+            executeAction(stringIDToTypeID("autoCutout"), undefined, DialogModes.NO);
+        }
         if (Utils.hasActiveSelection(doc)) {
             var bounds = doc.selection.bounds;
             var leftBoundPx = bounds[0].as ? bounds[0].as("px") : Number(bounds[0]);
@@ -197,8 +201,10 @@ function applyCsvDerivedAspectRatio(doc, csvRow) {
  * @param {Array}  guides           Y-coordinates (px) from countHorizontalGuides().
  * @param {String} aspectRatio      null | "4:5" | "1:1"
  * @param {Object} csvRow           The matched CSV row (margins, alignment, Height, etc.)
+ * @param {String} selectionType    Resolved SELECTION_TYPE (OL_CHANNEL or SELECT_SUBJECT) — decides
+ *                                   what finds the subject's centre for the width crop.
  */
-function applyGuideCrop(doc, tabLabel, guideMode, guides, aspectRatio, csvRow) {
+function applyGuideCrop(doc, tabLabel, guideMode, guides, aspectRatio, csvRow, selectionType) {
     if (!isGuideCropCategory(tabLabel)) {
         Utils.log("applyGuideCrop: skipped — Guide_Mode cropping only applies to " +
             Config.GUIDE_CROP_TAB_LABEL + " (active tab: " + tabLabel + ").");
@@ -266,7 +272,7 @@ function applyGuideCrop(doc, tabLabel, guideMode, guides, aspectRatio, csvRow) {
     if (aspectRatio) {
         applyAspectRatio(doc, aspectRatio);
     } else if (guideMode !== Config.GUIDE_MODES.NONE && hasNoMarginData(csvRow)) {
-        applyCsvDerivedAspectRatio(doc, csvRow);
+        applyCsvDerivedAspectRatio(doc, csvRow, selectionType);
     }
 
     return true;

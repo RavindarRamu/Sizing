@@ -42,7 +42,10 @@ var BOTTOM_SHADOW_SETTINGS = [
     // Shadow 1: the wider, softer ambient shadow. Opacity tuned down from
     // the original 70% spec value to 35%, then further to 20% after
     // production testing.
-    { blendMode: "multiply", opacity: 20, useGlobalLight: true, angle: 90, distance: 30, spread: 5, size: 55, contour: "linear", antiAliased: true, noise: 0 },
+    {
+        blendMode: "multiply", opacity: 20, useGlobalLight: true, angle: 90, distance: 30,
+        spread: 5, size: 55, contour: "linear", antiAliased: true, noise: 0
+    },
     // Shadow 2: the tight contact shadow directly under the product.
     // blurScale overrides DROP_SHADOW_BLUR_SCALE for just this instance —
     // at the default scale this came out looking too soft/faint for a
@@ -55,7 +58,10 @@ var BOTTOM_SHADOW_SETTINGS = [
     // product's bottom edge, instead of a clean contact line. At 2px, the
     // shadow still sits close enough to read as touching, without a
     // visible gap.
-    { blendMode: "multiply", opacity: 100, useGlobalLight: true, angle: 90, distance: 2, spread: 0, size: 15, contour: "linear", antiAliased: true, noise: 0, blurScale: 0.2 }
+    {
+        blendMode: "multiply", opacity: 100, useGlobalLight: true, angle: 90, distance: 2,
+        spread: 0, size: 15, contour: "linear", antiAliased: true, noise: 0, blurScale: 0.2
+    }
 ];
 
 // Photoshop's Layer Style "Size" (blur) slider is visually tighter than an

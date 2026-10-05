@@ -171,7 +171,7 @@ function fitImageToCanvasWithMargins(doc, csvRow) {
         // requires an AnchorPosition enum value which was found to be
         // missing/broken as a global in at least one production Photoshop
         // environment.
-        Utils.resizeCanvasWithAlignment(doc, targetCanvasWidthPx, targetCanvasHeightPx, "top", "left");
+        Utils.resizeCanvasWithAlignment(targetCanvasWidthPx, targetCanvasHeightPx, "top", "left");
 
         for (var i = 0; i < doc.layers.length; i++) {
             // Explicit UnitValue("px") — translate() interprets bare numbers
@@ -265,14 +265,22 @@ function convertLayerToBackground(doc, layer) {
  * TIFF keeps the full studio background, not a cutout) then convert
  * Layer 0 to the document's Background layer.
  */
-function deleteMaskAndCreateBackground(doc) {
+function deleteMaskAndCreateBackground(doc, selectionType) {
     var layer0 = Utils.findLayerByName(doc, "Layer 0");
     if (!layer0) {
         Utils.log("deleteMaskAndCreateBackground: 'Layer 0' not found, skipping Step 9.");
-        return;
+        return true;
+    }
+    // The OL channel doesn't follow layers when sizing translates them, but
+    // Layer 0's mask does — refresh OL from it before the mask is deleted,
+    // since createFinalImageStructure() masks "Image" from OL next.
+    if (selectionType === SELECTION_TYPE.OL_CHANNEL &&
+            !syncChannelFromLayerMask(doc, layer0, Config.OL_CHANNEL_NAME)) {
+        return false;
     }
     Utils.deleteLayerMask(doc, layer0);
     convertLayerToBackground(doc, layer0);
+    return true;
 }
 
 /**
@@ -284,7 +292,7 @@ function deleteMaskAndCreateBackground(doc) {
  *   White Background  — plain white fill, shows through wherever Image's mask is transparent
  *   Background        — the untouched original photo (bottom, kept for reference)
  */
-function createFinalImageStructure(doc) {
+function createFinalImageStructure(doc, selectionType) {
     var backgroundLayer = Utils.findLayerByName(doc, "Background");
     if (!backgroundLayer) {
         Utils.log("createFinalImageStructure: 'Background' layer not found, skipping.");
@@ -295,19 +303,21 @@ function createFinalImageStructure(doc) {
     imageLayer.name = "Image";
 
     doc.activeLayer = imageLayer;
-    selectSubject(doc);
-    Utils.log("createFinalImageStructure: hasActiveSelection after selectSubject = " + Utils.hasActiveSelection(doc));
-
-    // Refine the Select Subject result before masking "Image" — see
-    // Selection.jsx's applySelectAndMask()/buildSelectAndMaskDescriptor()
-    // for the exact settings (matches the reference screenshot) and the
-    // known caveat that this specific Action Manager call has failed in
-    // every log capture so far on this Photoshop install.
-    applySelectAndMask(doc);
-    Utils.log("createFinalImageStructure: hasActiveSelection after applySelectAndMask = " + Utils.hasActiveSelection(doc));
+    if (selectionType === SELECTION_TYPE.OL_CHANNEL) {
+        // The operator's hand-made OL channel is used as-is — no Select
+        // Subject, and no Select and Mask refinement on top of it.
+        loadSelectionFromChannel(doc, Config.OL_CHANNEL_NAME);
+    } else {
+        selectSubject();
+        // Refines the Select Subject result before masking "Image" — see
+        // Selection.jsx's applySelectAndMask() for the settings.
+        applySelectAndMask(doc);
+    }
+    Utils.log("createFinalImageStructure: source=" + selectionType +
+        ", hasActiveSelection=" + Utils.hasActiveSelection(doc));
 
     if (!applySelectionAsLayerMask(doc, imageLayer)) {
-        Utils.notify("createFinalImageStructure: could not mask 'Image' — Select Subject may not have produced a selection.");
+        Utils.notify("createFinalImageStructure: could not mask 'Image' — the selection step may have failed to produce a selection.");
     }
 
     // Re-fetch "Background" by name rather than trusting the reference
@@ -608,12 +618,18 @@ function applyShadowOption(doc, shadowOptionLabel) {
  * @param {String} tabLabel          Config.CATEGORY_TABS[n].label of the active tab
  *                                   (Guide_Mode cropping only applies to Config.GUIDE_CROP_TAB_LABEL).
  * @param {Object} csvRow            Matched row for the selected Main/Sub category.
- * @param {String} selectionType     SELECTION_TYPE.SELECT_SUBJECT | SELECTION_TYPE.OL_CHANNEL
+ * @param {String} selectionSource   SELECTION_TYPE.AUTO | SELECT_SUBJECT | OL_CHANNEL — resolved per
+ *                                   document by resolveSelectionType() (Auto uses the "OL" channel if present).
  * @param {String} aspectRatio       null | "4:5" | "1:1"
  * @param {String} shadowOptionLabel One of Config.SHADOW_OPTIONS' labels, or null/"None" to skip.
  */
-function processImage(doc, tabLabel, csvRow, selectionType, aspectRatio, shadowOptionLabel, username) {
+function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username) {
     try {
+        var selectionType = resolveSelectionType(doc, selectionSource);
+        if (!selectionType) {
+            return false;
+        }
+
         // Guide-based crop runs FIRST, before unlockAndConvertBackgroundLayer()
         // converts "Layer 0" to a Smart Object. A Smart Object keeps its full
         // original embedded content even after the document canvas is
@@ -627,7 +643,7 @@ function processImage(doc, tabLabel, csvRow, selectionType, aspectRatio, shadowO
         // problem entirely: a Background layer can't hold pixels outside the
         // canvas, so there's nothing left to reappear later. No-op for any
         // tab other than Onfigure (applyGuideCrop()'s own tabLabel check).
-        var cropOk = applyGuideCrop(doc, tabLabel, csvRow.Guide_Mode, countHorizontalGuides(doc), aspectRatio, csvRow);
+        var cropOk = applyGuideCrop(doc, tabLabel, csvRow.Guide_Mode, countHorizontalGuides(doc), aspectRatio, csvRow, selectionType);
         if (!cropOk) {
             return false;
         }
@@ -686,8 +702,10 @@ function processImage(doc, tabLabel, csvRow, selectionType, aspectRatio, shadowO
             return false;
         }
 
-        deleteMaskAndCreateBackground(doc);
-        createFinalImageStructure(doc);
+        if (!deleteMaskAndCreateBackground(doc, selectionType)) {
+            return false;
+        }
+        createFinalImageStructure(doc, selectionType);
 
         // Runs after Final_Structure, keying off "Image" the same way
         // applyShadowOption() below does — a plain empty layer for
@@ -722,8 +740,8 @@ function processImage(doc, tabLabel, csvRow, selectionType, aspectRatio, shadowO
  * Batch mode: apply the same category/subcategory settings to every open
  * document, no per-file lookup (Master_Prompt.md Section 5, "Batch Processing").
  */
-function processAllOpenImages(tabLabel, csvRow, selectionType, aspectRatio, shadowOptionLabel, username) {
+function processAllOpenImages(tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username) {
     for (var i = app.documents.length - 1; i >= 0; i--) {
-        processImage(app.documents[i], tabLabel, csvRow, selectionType, aspectRatio, shadowOptionLabel, username);
+        processImage(app.documents[i], tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username);
     }
 }

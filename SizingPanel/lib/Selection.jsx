@@ -12,7 +12,10 @@
 #include "Config.jsx"
 #include "Utils.jsx"
 
+// What the operator asks for in the panel. AUTO is resolved per document by
+// resolveSelectionType() into one of the other two before anything runs.
 var SELECTION_TYPE = {
+    AUTO: "Auto",
     SELECT_SUBJECT: "Select Subject",
     OL_CHANNEL: "OL"
 };
@@ -77,7 +80,7 @@ function convertOtherLayersToSmartObjectsAndHide(doc) {
 }
 
 /** Select > Subject ("autoCutout" is its ScriptListener event ID). */
-function selectSubject(doc) {
+function selectSubject() {
     executeAction(stringIDToTypeID("autoCutout"), undefined, DialogModes.NO);
 }
 
@@ -101,28 +104,36 @@ function selectSubject(doc) {
  *                            smoothing, featherPx, contrastPct, shiftEdgePct,
  *                            decontaminate, decontaminateAmountPct.
  */
-/**
- * Builds the Select and Mask descriptor from `settings` (see defaults
- * below). Isolated from applySelectAndMask() so that only this function's
- * body needs replacing if a future Photoshop version needs different keys.
- */
 function buildSelectAndMaskDescriptor(settings) {
     var s = settings || {};
+    function pick(value, fallback) {
+        return value !== undefined ? value : fallback;
+    }
+    var pixels = charIDToTypeID("#Pxl");
+    var percent = charIDToTypeID("#Prc");
     var desc = new ActionDescriptor();
 
-    desc.putBoolean(stringIDToTypeID("smartBrushUseSmartRadius"), s.smartRadius !== undefined ? s.smartRadius : true);
-    desc.putInteger(stringIDToTypeID("smartBrushRadius"), s.radiusPx !== undefined ? s.radiusPx : 3);
-    desc.putInteger(stringIDToTypeID("smartBrushSmooth"), s.smoothing !== undefined ? s.smoothing : 25);
-    desc.putUnitDouble(stringIDToTypeID("smartBrushFeather"), charIDToTypeID("#Pxl"), s.featherPx !== undefined ? s.featherPx : 0.6);
-    desc.putUnitDouble(stringIDToTypeID("smartBrushContrast"), charIDToTypeID("#Prc"), s.contrastPct !== undefined ? s.contrastPct : 25);
-    desc.putUnitDouble(stringIDToTypeID("smartBrushShiftEdge"), charIDToTypeID("#Prc"), s.shiftEdgePct !== undefined ? s.shiftEdgePct : -8);
-    desc.putBoolean(stringIDToTypeID("smartBrushDecontaminate"), s.decontaminate !== undefined ? s.decontaminate : false);
-    desc.putUnitDouble(stringIDToTypeID("smartBrushDeconAmount"), charIDToTypeID("#Prc"), s.decontaminateAmountPct !== undefined ? s.decontaminateAmountPct : 100);
+    desc.putBoolean(stringIDToTypeID("smartBrushUseSmartRadius"), pick(s.smartRadius, true));
+    desc.putInteger(stringIDToTypeID("smartBrushRadius"), pick(s.radiusPx, 3));
+    desc.putInteger(stringIDToTypeID("smartBrushSmooth"), pick(s.smoothing, 25));
+    desc.putUnitDouble(stringIDToTypeID("smartBrushFeather"), pixels, pick(s.featherPx, 0.6));
+    desc.putUnitDouble(stringIDToTypeID("smartBrushContrast"), percent, pick(s.contrastPct, 25));
+    desc.putUnitDouble(stringIDToTypeID("smartBrushShiftEdge"), percent, pick(s.shiftEdgePct, -1));
+    desc.putBoolean(stringIDToTypeID("smartBrushDecontaminate"), pick(s.decontaminate, false));
+    desc.putUnitDouble(stringIDToTypeID("smartBrushDeconAmount"), percent, pick(s.decontaminateAmountPct, 100));
     desc.putBoolean(stringIDToTypeID("smartBrushUseDeepMatte"), false);
     desc.putBoolean(stringIDToTypeID("autoTrimap"), false);
     desc.putBoolean(stringIDToTypeID("sampleAllLayers"), false);
-    desc.putEnumerated(stringIDToTypeID("presetKind"), stringIDToTypeID("presetKindType"), stringIDToTypeID("presetKindCustom"));
-    desc.putEnumerated(stringIDToTypeID("refineEdgeOutput"), stringIDToTypeID("refineEdgeOutput"), stringIDToTypeID("selectionOutputToSelection"));
+    desc.putEnumerated(
+        stringIDToTypeID("presetKind"),
+        stringIDToTypeID("presetKindType"),
+        stringIDToTypeID("presetKindCustom")
+    );
+    desc.putEnumerated(
+        stringIDToTypeID("refineEdgeOutput"),
+        stringIDToTypeID("refineEdgeOutput"),
+        stringIDToTypeID("selectionOutputToSelection")
+    );
 
     return desc;
 }
@@ -149,7 +160,7 @@ function applySelectAndMask(doc, settings) {
         // available" when there's nothing selected.
         if (!Utils.hasActiveSelection(doc)) {
             try {
-                selectSubject(doc);
+                selectSubject();
             } catch (e2) {
                 Utils.logError("applySelectAndMask (Select Subject recovery attempt)", e2);
             }
@@ -164,6 +175,38 @@ function findChannelByName(doc, name) {
         }
     }
     return null;
+}
+
+/**
+ * Turns the operator's requested selection source into the one actually
+ * used for this document: SELECT_SUBJECT or OL_CHANNEL.
+ *   Auto          -> OL_CHANNEL if the document has an "OL" alpha channel,
+ *                    otherwise SELECT_SUBJECT (decided per document, so a
+ *                    mixed "Apply to all open images" batch just works).
+ *   OL_CHANNEL    -> OL_CHANNEL, or null (with an alert naming the file) if
+ *                    that document has no OL channel — never silently falls
+ *                    back to Select Subject when OL was explicitly chosen.
+ *   SELECT_SUBJECT-> SELECT_SUBJECT, regardless of any OL channel.
+ */
+function resolveSelectionType(doc, requested) {
+    var hasOl = !!findChannelByName(doc, Config.OL_CHANNEL_NAME);
+    var resolved;
+    if (requested === SELECTION_TYPE.OL_CHANNEL) {
+        if (!hasOl) {
+            Utils.notify(
+                "'" + doc.name + "' has no '" + Config.OL_CHANNEL_NAME + "' alpha channel. " +
+                "Create it first, or set Selection source to Auto / Select Subject."
+            );
+            return null;
+        }
+        resolved = SELECTION_TYPE.OL_CHANNEL;
+    } else if (requested === SELECTION_TYPE.SELECT_SUBJECT) {
+        resolved = SELECTION_TYPE.SELECT_SUBJECT;
+    } else {
+        resolved = hasOl ? SELECTION_TYPE.OL_CHANNEL : SELECTION_TYPE.SELECT_SUBJECT;
+    }
+    Utils.log("resolveSelectionType: requested '" + requested + "' -> using '" + resolved + "' for " + doc.name);
+    return resolved;
 }
 
 /** Select > Load Selection, from the named alpha channel (Config.OL_CHANNEL_NAME). */
@@ -185,6 +228,50 @@ function loadSelectionFromChannel(doc, channelName) {
 }
 
 /**
+ * Re-saves the OL alpha channel from `layer`'s own layer mask.
+ *
+ * Why: sizing moves layers into their final position with layer.translate(),
+ * and a layer's mask moves with it — but alpha channels do NOT, so after
+ * fitImageToCanvasWithMargins() the OL channel is out of register with the
+ * image (the final "Image" mask built from it landed in the wrong place).
+ * Layer 0's mask was built from OL earlier and is always in the right spot,
+ * so loading it as a selection and storing that over OL re-registers the
+ * channel. Returns false (after logging) if either step fails.
+ */
+function syncChannelFromLayerMask(doc, layer, channelName) {
+    try {
+        doc.activeLayer = layer;
+
+        var loadDesc = new ActionDescriptor();
+        var selectionRef = new ActionReference();
+        selectionRef.putProperty(charIDToTypeID("Chnl"), charIDToTypeID("fsel"));
+        loadDesc.putReference(charIDToTypeID("null"), selectionRef);
+        var maskRef = new ActionReference();
+        maskRef.putEnumerated(charIDToTypeID("Chnl"), charIDToTypeID("Chnl"), charIDToTypeID("Msk "));
+        loadDesc.putReference(charIDToTypeID("T   "), maskRef);
+        executeAction(charIDToTypeID("setd"), loadDesc, DialogModes.NO);
+
+        var storeDesc = new ActionDescriptor();
+        var channelRef = new ActionReference();
+        channelRef.putName(charIDToTypeID("Chnl"), channelName);
+        storeDesc.putReference(charIDToTypeID("null"), channelRef);
+        var fromSelectionRef = new ActionReference();
+        fromSelectionRef.putProperty(charIDToTypeID("Chnl"), charIDToTypeID("fsel"));
+        storeDesc.putReference(charIDToTypeID("T   "), fromSelectionRef);
+        executeAction(charIDToTypeID("setd"), storeDesc, DialogModes.NO);
+
+        Utils.log("syncChannelFromLayerMask: re-registered '" + channelName + "' from '" + layer.name + "' mask.");
+        return true;
+    } catch (e) {
+        Utils.logError("syncChannelFromLayerMask", e);
+        Utils.notify(
+            "Could not re-align the '" + channelName + "' channel to '" + doc.name + "': " + e.message
+        );
+        return false;
+    }
+}
+
+/**
  * Add Layer Mask > Reveal Selection, on the given layer — Master_Prompt.md
  * Section 5.1, Step 5 ("Apply the Selection to Layer 0").
  *
@@ -195,7 +282,10 @@ function loadSelectionFromChannel(doc, channelName) {
  */
 function applySelectionAsLayerMask(doc, layer) {
     if (!Utils.hasActiveSelection(doc)) {
-        Utils.notify("No active selection — cannot add a layer mask. The selection step (Select Subject / OL channel) may have failed to produce one.");
+        Utils.notify(
+            "No active selection — cannot add a layer mask. " +
+            "The selection step (Select Subject / OL channel) may have failed to produce one."
+        );
         return false;
     }
 
@@ -238,7 +328,7 @@ function applySelection(doc, selectionType, selectAndMaskSettings) {
     var layer0 = Utils.findLayerByName(doc, "Layer 0") || getBottomLayer(doc);
 
     if (selectionType === SELECTION_TYPE.SELECT_SUBJECT) {
-        selectSubject(doc);
+        selectSubject();
         applySelectAndMask(doc, selectAndMaskSettings);
     } else if (selectionType === SELECTION_TYPE.OL_CHANNEL) {
         if (!loadSelectionFromChannel(doc, Config.OL_CHANNEL_NAME)) {

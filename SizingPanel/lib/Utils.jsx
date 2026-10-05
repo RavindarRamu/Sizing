@@ -270,7 +270,7 @@ var Utils = (function () {
      * @param {String} verticalKey    "top" | "center" | "bottom" (default "center")
      * @param {String} horizontalKey  "left" | "center" | "right" (default "center")
      */
-    function resizeCanvasWithAlignment(doc, widthPx, heightPx, verticalKey, horizontalKey) {
+    function resizeCanvasWithAlignment(widthPx, heightPx, verticalKey, horizontalKey) {
         var horizontalValues = { left: "Left", center: "Cntr", right: "Rght" };
         var verticalValues = { top: "Top ", center: "Cntr", bottom: "Bttm" };
 
@@ -299,7 +299,6 @@ var Utils = (function () {
         hasActiveSelection: hasActiveSelection,
         deleteLayerMask: deleteLayerMask,
         applyLayerMask: applyLayerMask,
-        parseCsvText: parseCsvText,
         readCsvFile: readCsvFile,
         readTextFile: readTextFile,
         writeTextFile: writeTextFile,

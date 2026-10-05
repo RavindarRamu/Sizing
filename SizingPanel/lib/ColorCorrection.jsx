@@ -37,7 +37,7 @@ function invertActiveMask() {
 }
 
 /** Select > (RGB composite channel) — housekeeping step after editing a mask, matches the real capture's own sequence. */
-function selectRGBChannel(doc) {
+function selectRGBChannel() {
     var ref = new ActionReference();
     ref.putEnumerated(charIDToTypeID("Chnl"), charIDToTypeID("Chnl"), charIDToTypeID("RGB "));
     var desc = new ActionDescriptor();
@@ -82,7 +82,7 @@ function makeHueSaturationAdjustmentLayer(doc, name, saturation) {
         executeAction(charIDToTypeID("setd"), setDesc, DialogModes.NO);
 
         invertActiveMask();
-        selectRGBChannel(doc);
+        selectRGBChannel();
         layer.name = name;
 
         Utils.log("makeHueSaturationAdjustmentLayer: created '" + name + "' (Saturation=" + saturation + ").");
@@ -144,7 +144,7 @@ function makeCurvesAdjustmentLayer(doc, name, inputVal, outputVal) {
         executeAction(charIDToTypeID("setd"), setDesc, DialogModes.NO);
 
         invertActiveMask();
-        selectRGBChannel(doc);
+        selectRGBChannel();
         layer.name = name;
 
         Utils.log("makeCurvesAdjustmentLayer: created '" + name + "' (Input=" + inputVal + ", Output=" + outputVal + ").");
@@ -182,7 +182,7 @@ function makeThresholdAdjustmentLayer(doc, name, level) {
         setDesc.putObject(charIDToTypeID("T   "), stringIDToTypeID("thresholdClassEvent"), threshDesc);
         executeAction(charIDToTypeID("setd"), setDesc, DialogModes.NO);
 
-        selectRGBChannel(doc);
+        selectRGBChannel();
         layer.name = name;
         layer.visible = false;
 

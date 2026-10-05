@@ -49,7 +49,11 @@ function rememberLastUsedUsername(username) {
     Utils.writeTextFile(Config.LAST_USER_FILE_PATH, username);
 }
 
-/** Returns the last-used tab's Config.CATEGORY_TABS entry (Config.LAST_TAB_FILE_PATH), or the first tab if there's no cache / it no longer matches a real tab. */
+/**
+ * Returns the last-used tab's Config.CATEGORY_TABS entry
+ * (Config.LAST_TAB_FILE_PATH), or the first tab if there's no cache or it no
+ * longer matches a real tab.
+ */
 function getLastUsedTabOrDefault() {
     var lastTabLabel = Utils.readTextFile(Config.LAST_TAB_FILE_PATH);
     if (lastTabLabel) {
@@ -183,8 +187,12 @@ function readPngDimensions(file) {
             return null;
         }
         function byteAt(str, i) { return str.charCodeAt(i) & 0xFF; }
-        var width = ((byteAt(header, 16) << 24) | (byteAt(header, 17) << 16) | (byteAt(header, 18) << 8) | byteAt(header, 19)) >>> 0;
-        var height = ((byteAt(header, 20) << 24) | (byteAt(header, 21) << 16) | (byteAt(header, 22) << 8) | byteAt(header, 23)) >>> 0;
+        function uint32At(offset) {
+            return ((byteAt(header, offset) << 24) | (byteAt(header, offset + 1) << 16) |
+                (byteAt(header, offset + 2) << 8) | byteAt(header, offset + 3)) >>> 0;
+        }
+        var width = uint32At(16);
+        var height = uint32At(20);
         if (!width || !height) {
             return null;
         }
@@ -408,6 +416,27 @@ function buildPanel() {
     statusText.preferredSize.width = 400;
 
     var applyAllCheckbox = win.add("checkbox", undefined, "Apply this action to all open images");
+
+    // Where the subject selection comes from. Auto uses the document's "OL"
+    // alpha channel when it has one, otherwise Select Subject (decided per
+    // document, so "Apply to all open images" handles mixed batches).
+    var SELECTION_SOURCE_OPTIONS = [
+        { label: "Auto (OL channel if present)", value: SELECTION_TYPE.AUTO },
+        { label: "Select Subject", value: SELECTION_TYPE.SELECT_SUBJECT },
+        { label: "OL channel (Alpha)", value: SELECTION_TYPE.OL_CHANNEL }
+    ];
+    var sourceGroup = win.add("group");
+    sourceGroup.add("statictext", undefined, "Selection source:");
+    var sourceLabels = [];
+    var sourceSelectionIndex = 0;
+    for (var ss = 0; ss < SELECTION_SOURCE_OPTIONS.length; ss++) {
+        sourceLabels.push(SELECTION_SOURCE_OPTIONS[ss].label);
+        if (SELECTION_SOURCE_OPTIONS[ss].value === session.source) {
+            sourceSelectionIndex = ss;
+        }
+    }
+    var sourceDropdown = sourceGroup.add("dropdownlist", undefined, sourceLabels);
+    sourceDropdown.selection = sourceSelectionIndex;
 
     // Not part of the original Section 4 screenshot spec — added so
     // Shadow.jsx's 5 options are actually reachable from the panel.
@@ -669,6 +698,9 @@ function buildPanel() {
     // plus this tab's last pick (only when a Sub_Category was chosen).
     try {
         session.size = Math.round(win.size.width) + "x" + Math.round(win.size.height);
+        if (sourceDropdown.selection) {
+            session.source = SELECTION_SOURCE_OPTIONS[sourceDropdown.selection.index].value;
+        }
         if (state.mainCategory && state.subCategory) {
             session["sel." + state.tabLabel] = state.mainCategory + "|" + state.subCategory;
         }
@@ -681,9 +713,7 @@ function buildPanel() {
         return null; // Cancelled
     }
 
-    var selectionType = (state.matchedRow.Selection_Type === SELECTION_TYPE.OL_CHANNEL)
-        ? SELECTION_TYPE.OL_CHANNEL
-        : SELECTION_TYPE.SELECT_SUBJECT;
+    var selectionSource = SELECTION_SOURCE_OPTIONS[sourceDropdown.selection.index].value;
 
     var shadowOptionLabel = shadowDropdown.selection ? shadowDropdown.selection.text : "None";
 
@@ -693,9 +723,9 @@ function buildPanel() {
     var username = userDropdown.selection.text;
 
     if (applyAllCheckbox.value) {
-        processAllOpenImages(state.tabLabel, state.matchedRow, selectionType, null, shadowOptionLabel, username);
+        processAllOpenImages(state.tabLabel, state.matchedRow, selectionSource, null, shadowOptionLabel, username);
     } else {
-        processImage(app.activeDocument, state.tabLabel, state.matchedRow, selectionType, null, shadowOptionLabel, username);
+        processImage(app.activeDocument, state.tabLabel, state.matchedRow, selectionSource, null, shadowOptionLabel, username);
     }
 
     return {

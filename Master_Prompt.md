@@ -118,6 +118,16 @@ Horizontal tab bar with 7 tabs, each loading its own corresponding CSV data sour
 - **Fluid layout:** the window is created resizeable and opens at ~62% x 78% of the primary screen (clamped 760x560 minimum, 1400x1000 maximum, and never taller than the screen) so it works from a 14" laptop to a 32" monitor on Mac and Windows. Every container uses `["fill","fill"]` alignment, so the Main/Sub category lists grow with the window and a scrollbar only appears when a list genuinely has more rows than fit. The preview image stays at its native pixel size (previews are baked at `PREVIEW_TARGET_WIDTH`); its fitted size is cached and re-applied on resize without touching disk.
 - **Remembered session:** `LastSession.txt` (per machine, next to the library folder, `key=value` lines) stores the last window size (`size=WxH`, ignored if it no longer fits the current screen) and each tab's last pick (`sel.<Tab label>=Main_Category|Sub_Category`). Both are written when the panel closes (Submit or Cancel) and restored on open / on tab switch if the pick still exists in that tab's CSV. Restoring drives the normal list handlers with layout suppressed, followed by one combined relayout.
 
+### 4.9 Selection source (Auto / Select Subject / OL channel)
+A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) chooses where the subject selection comes from:
+- **Auto** (default): uses the document's alpha channel named `OL` (`Config.OL_CHANNEL_NAME`) if it exists, otherwise Select Subject. Decided per document, so "Apply to all open images" handles a mixed batch.
+- **Select Subject**: always Select Subject (+ Select and Mask refinement), ignoring any OL channel.
+- **OL channel (Alpha)**: always the OL channel; a document without one is skipped with an alert naming the file — never a silent fallback.
+
+`Selection.jsx`'s `resolveSelectionType()` turns the request into the actual source once per document at the top of `processImage()`, and that resolved value is used in all three places a selection is needed: Step 3-5's Layer 0 mask (`applySelection()`), the Onfigure width-crop subject-centre detection (`applyCsvDerivedAspectRatio()`), and the final `Image` layer mask (`createFinalImageStructure()`, which previously always ran Select Subject regardless). With OL, the channel is loaded as-is — no Select Subject and no Select and Mask refinement. The CSV `Selection_Type` column no longer drives this; the panel dropdown does.
+
+**OL channel registration:** sizing (`fitImageToCanvasWithMargins()`) moves layers into position with `layer.translate()`; a layer's own mask moves with it, but alpha channels do not — so an unmodified OL channel ended up displaced from the image, and the final `Image` mask built from it landed in the wrong place. `syncChannelFromLayerMask()` (Selection.jsx) fixes this: in OL mode, `deleteMaskAndCreateBackground()` first loads `Layer 0`'s mask (which was built from OL and moved with the layer, so it is always correct) as a selection and stores it back over the `OL` channel, then deletes the mask. If that fails the image is not processed further and an alert names the file. Side effect: the delivered TIFF's `OL` channel is now registered to the final image.
+
 ## 5. Image Processing Requirements
 
 - Support both **single-image** and **batch** processing modes.

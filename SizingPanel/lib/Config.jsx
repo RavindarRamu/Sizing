@@ -77,17 +77,6 @@ var Config = (function () {
         { label: "Photography",     csvFile: "PHOTOGRAPHY.csv" }
     ];
 
-    // Canonical CSV column order — shared by the validator (tools/validate_csv.py)
-    // and any in-panel CSV parsing. Keep these two lists identical.
-    var CSV_COLUMNS = [
-        "Main_Category", "Sub_Category",
-        "Width", "Width_Unit", "Height", "Height_Unit", "Resolution",
-        "Top", "Top_Unit", "Bottom", "Bottom_Unit",
-        "Left", "Left_Unit", "Right", "Right_Unit",
-        "Vertical_Alignment", "Horizontal_Alignment",
-        "Selection_Type", "Comments", "Guide_Mode"
-    ];
-
     var GUIDE_MODES = {
         NONE: "None",
         TOP: "Top",
@@ -144,16 +133,13 @@ var Config = (function () {
         LIBRARY_ROOT: LIBRARY_ROOT,
         CSV_FOLDER: CSV_FOLDER,
         COMPLETED_FOLDER_NAME: COMPLETED_FOLDER_NAME,
-        USERNAMES_CSV_FILE: USERNAMES_CSV_FILE,
         USERNAMES_CSV_PATH: USERNAMES_CSV_PATH,
         LAST_USER_FILE_PATH: LAST_USER_FILE_PATH,
         LAST_TAB_FILE_PATH: LAST_TAB_FILE_PATH,
         LAST_SESSION_FILE_PATH: LAST_SESSION_FILE_PATH,
-        PREVIEW_IMAGES_FOLDER: PREVIEW_IMAGES_FOLDER,
         PREVIEW_IMAGES_THUMB_FOLDER: PREVIEW_IMAGES_THUMB_FOLDER,
         PREVIEW_TARGET_WIDTH: PREVIEW_TARGET_WIDTH,
         CATEGORY_TABS: CATEGORY_TABS,
-        CSV_COLUMNS: CSV_COLUMNS,
         GUIDE_MODES: GUIDE_MODES,
         GUIDE_MODE_REQUIRED_COUNT: GUIDE_MODE_REQUIRED_COUNT,
         TIFF_OPTIONS: TIFF_OPTIONS,
