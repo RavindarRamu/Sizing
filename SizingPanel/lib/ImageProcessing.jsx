@@ -364,26 +364,10 @@ function runColorCorrection(doc) {
         Utils.log("runColorCorrection: no anchor layer ('Retouching'/'Image') found, skipping.");
         return;
     }
-    var created = buildColorCorrectionLayers(doc, anchor);
-    if (created > 0) {
-        return;
-    }
-
-    // Scripted creation produced nothing — fall back to the operator's own
-    // recorded Action, which is known to work on this Photoshop install.
-    try {
-        doc.activeLayer = anchor;
-        app.doAction(Config.ADJUSTMENT_LAYERS_ACTION_NAME, Config.ADJUSTMENT_LAYERS_ACTION_SET);
-        Utils.log("runColorCorrection: scripted creation failed; played Action '" +
-            Config.ADJUSTMENT_LAYERS_ACTION_NAME + "' instead.");
-    } catch (e) {
-        Utils.logError("runColorCorrection (Action fallback)", e);
-        Utils.notify(
-            "Adjustment layers could not be created for '" + doc.name + "' (scripting failed and the '" +
-            Config.ADJUSTMENT_LAYERS_ACTION_NAME + "' Action in set '" +
-            Config.ADJUSTMENT_LAYERS_ACTION_SET + "' could not be played): " + e.message
-        );
-    }
+    // Scripted creation currently fails on this Photoshop install ("Make is
+    // not currently available"); that is logged per layer and does not stop
+    // the run, so the rest of the file still processes and saves.
+    buildColorCorrectionLayers(doc, anchor);
 }
 
 /** Zero-pads a number to 2 digits for the group-name timestamp below. */

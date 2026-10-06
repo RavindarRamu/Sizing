@@ -124,12 +124,6 @@ var Config = (function () {
     // Select and Mask refinement is run; this is the only edge softening.
     var SELECTION_FEATHER_PX = 0.5;
 
-    // Fallback for ColorCorrection.jsx: if scripting the adjustment layers
-    // creates none of them (Photoshop reports "Make is not currently
-    // available"), play this operator-recorded Action instead (it must be
-    // loaded in the Actions panel).
-    var ADJUSTMENT_LAYERS_ACTION_SET = "New Panel";
-    var ADJUSTMENT_LAYERS_ACTION_NAME = "Adjustment Layers";
 
     // Guide_Mode-driven cropping (CropRequirement.jsx applyGuideCrop) is an
     // On-Figure-only rule set (Master_Prompt.md Section 6). Every other tab
@@ -156,9 +150,7 @@ var Config = (function () {
         SHADOW_OPTIONS: SHADOW_OPTIONS,
         GUIDE_CROP_TAB_LABEL: GUIDE_CROP_TAB_LABEL,
         OL_CHANNEL_NAME: OL_CHANNEL_NAME,
-        SELECTION_FEATHER_PX: SELECTION_FEATHER_PX,
-        ADJUSTMENT_LAYERS_ACTION_SET: ADJUSTMENT_LAYERS_ACTION_SET,
-        ADJUSTMENT_LAYERS_ACTION_NAME: ADJUSTMENT_LAYERS_ACTION_NAME
+        SELECTION_FEATHER_PX: SELECTION_FEATHER_PX
     };
 
 })();
