@@ -100,8 +100,6 @@ var Config = (function () {
 
     var SHADOW_GROUP_NAME = "Shadow/Reflection";
 
-    // ColorCorrection.jsx's dodge & burn / retouching layer stack group name.
-    var CC_GROUP_NAME = "CC";
 
     // Panel.jsx's Shadow/Reflection dropdown, and ImageProcessing.jsx's
     // dispatch to the matching Shadow.jsx function. "None" (fn: null) skips
@@ -121,6 +119,17 @@ var Config = (function () {
     // its selection from (Master_Prompt.md Section 5.1, Step 3 — "OL take
     // selection from channel").
     var OL_CHANNEL_NAME = "OL";
+
+    // Feather radius (px) applied to every Select Subject selection — no
+    // Select and Mask refinement is run; this is the only edge softening.
+    var SELECTION_FEATHER_PX = 0.5;
+
+    // Fallback for ColorCorrection.jsx: if scripting the adjustment layers
+    // creates none of them (Photoshop reports "Make is not currently
+    // available"), play this operator-recorded Action instead (it must be
+    // loaded in the Actions panel).
+    var ADJUSTMENT_LAYERS_ACTION_SET = "New Panel";
+    var ADJUSTMENT_LAYERS_ACTION_NAME = "Adjustment Layers";
 
     // Guide_Mode-driven cropping (CropRequirement.jsx applyGuideCrop) is an
     // On-Figure-only rule set (Master_Prompt.md Section 6). Every other tab
@@ -144,10 +153,12 @@ var Config = (function () {
         GUIDE_MODE_REQUIRED_COUNT: GUIDE_MODE_REQUIRED_COUNT,
         TIFF_OPTIONS: TIFF_OPTIONS,
         SHADOW_GROUP_NAME: SHADOW_GROUP_NAME,
-        CC_GROUP_NAME: CC_GROUP_NAME,
         SHADOW_OPTIONS: SHADOW_OPTIONS,
         GUIDE_CROP_TAB_LABEL: GUIDE_CROP_TAB_LABEL,
-        OL_CHANNEL_NAME: OL_CHANNEL_NAME
+        OL_CHANNEL_NAME: OL_CHANNEL_NAME,
+        SELECTION_FEATHER_PX: SELECTION_FEATHER_PX,
+        ADJUSTMENT_LAYERS_ACTION_SET: ADJUSTMENT_LAYERS_ACTION_SET,
+        ADJUSTMENT_LAYERS_ACTION_NAME: ADJUSTMENT_LAYERS_ACTION_NAME
     };
 
 })();

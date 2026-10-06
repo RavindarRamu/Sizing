@@ -237,7 +237,7 @@ function applyGuideCrop(doc, tabLabel, guideMode, guides, aspectRatio, csvRow, s
             break;
 
         case Config.GUIDE_MODES.NONE:
-            // Boundaries already came from Select Subject + Select and Mask
+            // Boundaries already came from Select Subject (+ feather)
             // + Trim earlier in the pipeline (Selection.jsx / ImageProcessing.jsx)
             // — no additional guide-based crop here.
             break;

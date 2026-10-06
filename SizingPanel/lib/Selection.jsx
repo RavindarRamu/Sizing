@@ -85,87 +85,21 @@ function selectSubject() {
 }
 
 /**
- * Select > Select and Mask, applied headlessly via Action Manager.
- *
- * CONFIRMED via a real batchPlay capture (UXP) from this exact Photoshop
- * install — the earlier guessed event name `stringIDToTypeID("selectAndMask")`
- * was simply wrong; the real event is `smartBrushWorkspace`, with keys
- * prefixed `smartBrush*` rather than the bare names ("radius", "smooth", …)
- * commonly published elsewhere for older Photoshop versions. That mismatch
- * is what made every earlier attempt fail outright with "The command
- * <unknown> is not currently available" — not a values problem.
- *
- * Defaults match the reference screenshot (Radius 3px + Smart Radius on,
- * Smooth 25, Feather 0.6px, Contrast 25%, Shift Edge -8%, output to
- * Selection). Refine Mode (Color Aware vs Object Aware) has no key in the
- * capture and is left at this dialog's own last-used setting.
- *
- * @param {Object} settings   Optional overrides: smartRadius, radiusPx,
- *                            smoothing, featherPx, contrastPct, shiftEdgePct,
- *                            decontaminate, decontaminateAmountPct.
+ * Select > Modify > Feather on the current selection. Non-blocking: if it
+ * ever fails the (unfeathered) selection is still valid, so the run goes on.
  */
-function buildSelectAndMaskDescriptor(settings) {
-    var s = settings || {};
-    function pick(value, fallback) {
-        return value !== undefined ? value : fallback;
+function featherSelection(doc, radiusPx) {
+    try {
+        doc.selection.feather(UnitValue(radiusPx, "px"));
+    } catch (e) {
+        Utils.logError("featherSelection (" + radiusPx + "px)", e);
     }
-    var pixels = charIDToTypeID("#Pxl");
-    var percent = charIDToTypeID("#Prc");
-    var desc = new ActionDescriptor();
-
-    desc.putBoolean(stringIDToTypeID("smartBrushUseSmartRadius"), pick(s.smartRadius, true));
-    desc.putInteger(stringIDToTypeID("smartBrushRadius"), pick(s.radiusPx, 3));
-    desc.putInteger(stringIDToTypeID("smartBrushSmooth"), pick(s.smoothing, 25));
-    desc.putUnitDouble(stringIDToTypeID("smartBrushFeather"), pixels, pick(s.featherPx, 0.6));
-    desc.putUnitDouble(stringIDToTypeID("smartBrushContrast"), percent, pick(s.contrastPct, 25));
-    desc.putUnitDouble(stringIDToTypeID("smartBrushShiftEdge"), percent, pick(s.shiftEdgePct, -1));
-    desc.putBoolean(stringIDToTypeID("smartBrushDecontaminate"), pick(s.decontaminate, false));
-    desc.putUnitDouble(stringIDToTypeID("smartBrushDeconAmount"), percent, pick(s.decontaminateAmountPct, 100));
-    desc.putBoolean(stringIDToTypeID("smartBrushUseDeepMatte"), false);
-    desc.putBoolean(stringIDToTypeID("autoTrimap"), false);
-    desc.putBoolean(stringIDToTypeID("sampleAllLayers"), false);
-    desc.putEnumerated(
-        stringIDToTypeID("presetKind"),
-        stringIDToTypeID("presetKindType"),
-        stringIDToTypeID("presetKindCustom")
-    );
-    desc.putEnumerated(
-        stringIDToTypeID("refineEdgeOutput"),
-        stringIDToTypeID("refineEdgeOutput"),
-        stringIDToTypeID("selectionOutputToSelection")
-    );
-
-    return desc;
 }
 
-function applySelectAndMask(doc, settings) {
-    var desc = buildSelectAndMaskDescriptor(settings);
-
-    try {
-        executeAction(stringIDToTypeID("smartBrushWorkspace"), desc, DialogModes.NO);
-    } catch (e) {
-        // Non-blocking: Select and Mask is a refinement pass on top of
-        // Select Subject's own selection. Shouldn't interrupt the operator
-        // if it ever fails — especially disruptive mid-batch with "Apply
-        // to all open images".
-        Utils.logError("applySelectAndMask (falling back to raw Select Subject selection)", e);
-
-        // A failed attempt can leave the document with NO active selection
-        // rather than restoring the pre-refinement one (Photoshop doesn't
-        // guarantee a clean rollback just because our script caught the
-        // exception). Re-running Select Subject — a stable, documented
-        // action — guarantees a valid selection exists before the caller
-        // moves on to Step 5 (Add Layer Mask > Reveal Selection), which
-        // otherwise fails with "The command 'Make' is not currently
-        // available" when there's nothing selected.
-        if (!Utils.hasActiveSelection(doc)) {
-            try {
-                selectSubject();
-            } catch (e2) {
-                Utils.logError("applySelectAndMask (Select Subject recovery attempt)", e2);
-            }
-        }
-    }
+/** Select Subject, then feather the result by Config.SELECTION_FEATHER_PX. */
+function selectSubjectFeathered(doc) {
+    selectSubject();
+    featherSelection(doc, Config.SELECTION_FEATHER_PX);
 }
 
 function findChannelByName(doc, name) {
@@ -322,14 +256,12 @@ function applySelectionAsLayerMask(doc, layer) {
  * then apply the resulting selection to "Layer 0" as a layer mask.
  * @param {Document} doc
  * @param {String} selectionType             SELECTION_TYPE.SELECT_SUBJECT | SELECTION_TYPE.OL_CHANNEL
- * @param {Object} selectAndMaskSettings      Passed through to applySelectAndMask() — ignored for OL_CHANNEL.
  */
-function applySelection(doc, selectionType, selectAndMaskSettings) {
+function applySelection(doc, selectionType) {
     var layer0 = Utils.findLayerByName(doc, "Layer 0") || getBottomLayer(doc);
 
     if (selectionType === SELECTION_TYPE.SELECT_SUBJECT) {
-        selectSubject();
-        applySelectAndMask(doc, selectAndMaskSettings);
+        selectSubjectFeathered(doc);
     } else if (selectionType === SELECTION_TYPE.OL_CHANNEL) {
         if (!loadSelectionFromChannel(doc, Config.OL_CHANNEL_NAME)) {
             return false;

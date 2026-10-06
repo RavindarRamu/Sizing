@@ -1,14 +1,14 @@
 /**
  * ColorCorrection.jsx
  * -----------------------------------------------------------------------
- * Responsibility: builds the "CC" (color correction / dodge & burn) layer
- * group, always positioned directly above "Retouching"/"Image". Top-to-
- * bottom: `B&W_50%` (Hue/Saturation) -> `Grey_40%` (Hue/Saturation) ->
+ * Responsibility: builds the color-correction / dodge & burn adjustment
+ * layers, always positioned directly above "Retouching"/"Image" as plain
+ * layers (no wrapping folder). Top-to-bottom: `B&W_50%` (Hue/Saturation) -> `Grey_40%` (Hue/Saturation) ->
  * `Lighten` (Curves) -> `Darken` (Curves), each with its own mask inverted
  * to solid black so it has zero visible effect until an operator paints
  * white on it — the standard local dodge & burn / spot-correction
  * technique. A `Threshold 1` adjustment layer is also created (a working
- * step some workflows key off of) and left hidden, outside the group.
+ * step some workflows key off of) and left hidden.
  *
  * Every recipe below (event names, keys, object classes) is taken directly
  * from a real batchPlay capture (UXP) recorded on this exact Photoshop
@@ -158,8 +158,7 @@ function makeCurvesAdjustmentLayer(doc, name, inputVal, outputVal) {
 /**
  * Layer > New Adjustment Layer > Threshold — a working-step layer some
  * downstream retouching relies on. Left VISIBLE=false (hidden as a layer,
- * not mask-inverted) and outside the CC group, matching the real capture's
- * own sequence.
+ * not mask-inverted), matching the real capture's own sequence.
  */
 function makeThresholdAdjustmentLayer(doc, name, level) {
     try {
@@ -219,30 +218,37 @@ function makeSolidColorFillLayer(doc, name, red, green, blue) {
 }
 
 /**
- * Builds `B&W_50%`, `Grey_40%`, `Lighten`, `Darken` (top to bottom) inside
- * a new "CC" group directly above `anchorLayer` (Retouching, or Image if
- * Retouching is missing), plus a hidden standalone `Threshold 1` layer
- * above that. Built bottom-up — each layer created with doc.activeLayer
- * set to the previous one, since a new layer/adjustment always lands
- * directly above whatever's active — so the correct final top-to-bottom
- * order falls out naturally with no separate reordering step.
- *
- * All 5 created layers are plain ArtLayers (adjustment layers are ArtLayer
- * instances in the classic DOM, not LayerSets) — moving an ArtLayer into a
- * LayerSet via PLACEATEND is already proven safe elsewhere in this
- * pipeline (ImageProcessing.jsx's groupNonBackgroundLayers()), so grouping
- * the 4 CC members is a plain PLACEATEND loop. Only the finished "CC"
- * LayerSet itself needs positioning above `anchorLayer`, via
- * `.move(anchorLayer, ElementPlacement.PLACEBEFORE)` — the same kind of
- * relative-move Shadow.jsx already uses reliably for `Shadow/Reflection`.
+ * Builds `B&W_50%`, `Grey_40%`, `Lighten`, `Darken` (top to bottom) as
+ * plain layers directly above `anchorLayer` (Retouching, or Image if
+ * Retouching is missing), plus a hidden `Threshold 1` layer between them
+ * and the anchor. Built bottom-up — each layer is created with
+ * doc.activeLayer set to the previous one, since a new adjustment always
+ * lands directly above whatever's active — so the correct top-to-bottom
+ * order falls out naturally with no reordering or grouping step.
  */
-function buildColorCorrectionGroup(doc, anchorLayer) {
+function buildColorCorrectionLayers(doc, anchorLayer) {
     if (!anchorLayer) {
-        Utils.log("buildColorCorrectionGroup: no anchor layer given, skipping.");
-        return null;
+        Utils.log("buildColorCorrectionLayers: no anchor layer given, skipping.");
+        return 0;
     }
 
+    // "Make is not currently available" has been the failure for every
+    // adjustment-layer creation so far, independent of the descriptor used,
+    // so put Photoshop into a clean state first: no active selection, the
+    // anchor layer targeted, and the composite RGB channel (not a layer
+    // mask) as the active channel.
+    try {
+        doc.selection.deselect();
+    } catch (e) {
+        // No selection to clear.
+    }
     doc.activeLayer = anchorLayer;
+    try {
+        selectRGBChannel();
+    } catch (e) {
+        Utils.logError("buildColorCorrectionLayers (select RGB channel)", e);
+    }
+
     var threshold = makeThresholdAdjustmentLayer(doc, "Threshold 1", 255);
 
     doc.activeLayer = threshold || anchorLayer;
@@ -257,45 +263,14 @@ function buildColorCorrectionGroup(doc, anchorLayer) {
     doc.activeLayer = grey40 || lighten || darken || threshold || anchorLayer;
     var bw50 = makeHueSaturationAdjustmentLayer(doc, "B&W_50%", -50);
 
-    var group;
-    try {
-        group = doc.layerSets.add();
-        group.name = Config.CC_GROUP_NAME;
-    } catch (e) {
-        Utils.logError("buildColorCorrectionGroup (create group)", e);
-        return null;
-    }
-
-    var topToBottom = [bw50, grey40, lighten, darken];
-    var movedCount = 0;
-    for (var i = 0; i < topToBottom.length; i++) {
-        if (!topToBottom[i]) {
-            continue;
-        }
-        try {
-            doc.activeLayer = topToBottom[i];
-            topToBottom[i].move(group, ElementPlacement.PLACEATEND);
-            movedCount++;
-        } catch (e) {
-            Utils.logError("buildColorCorrectionGroup (grouping '" + topToBottom[i].name + "')", e);
+    var created = 0;
+    var results = [threshold, darken, lighten, grey40, bw50];
+    for (var i = 0; i < results.length; i++) {
+        if (results[i]) {
+            created++;
         }
     }
-
-    try {
-        group.move(anchorLayer, ElementPlacement.PLACEBEFORE);
-    } catch (e) {
-        Utils.logError("buildColorCorrectionGroup (positioning CC group above '" + anchorLayer.name + "')", e);
-    }
-
-    if (threshold) {
-        try {
-            threshold.move(group, ElementPlacement.PLACEBEFORE);
-        } catch (e) {
-            Utils.logError("buildColorCorrectionGroup (positioning Threshold 1)", e);
-        }
-    }
-
-    Utils.log("buildColorCorrectionGroup: built '" + Config.CC_GROUP_NAME + "' group (" +
-        movedCount + "/" + topToBottom.length + " layer(s)) above '" + anchorLayer.name + "'.");
-    return group;
+    Utils.log("buildColorCorrectionLayers: created " + created + "/" + results.length +
+        " adjustment layer(s) above '" + anchorLayer.name + "'.");
+    return created;
 }

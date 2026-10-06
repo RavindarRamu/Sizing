@@ -35,7 +35,7 @@ SizingPanel/
 └── SizingPanel.log           # created at runtime by Utils.jsx (not committed)
 ```
 
-The full pipeline is implemented end to end: `Panel.jsx` → `Selection.jsx` → `CropRequirement.jsx`/`ImageProcessing.jsx` → `Shadow.jsx` → `FileSaveClose.jsx`, including a live preview thumbnail in the panel. The Select and Mask, Solid Color fill and adjustment-layer Action Manager recipes (`Selection.jsx`, `ColorCorrection.jsx`) come from a real batchPlay capture on the target Photoshop install, not guesses; `Shadow.jsx`'s Drop Shadow keys are still community-sourced — confirm them against a ScriptListener capture in your Photoshop version before production use.
+The full pipeline is implemented end to end: `Panel.jsx` → `Selection.jsx` → `CropRequirement.jsx`/`ImageProcessing.jsx` → `Shadow.jsx` → `FileSaveClose.jsx`, including a live preview thumbnail in the panel. The Solid Color fill and adjustment-layer Action Manager recipes (`ColorCorrection.jsx`) come from a real batchPlay capture on the target Photoshop install, not guesses; `Shadow.jsx`'s Drop Shadow keys are still community-sourced — confirm them against a ScriptListener capture in your Photoshop version before production use.
 
 ## Adding or changing a category
 

@@ -25,7 +25,7 @@
  * Image > Trim, based on transparent pixels on all four edges.
  * Master_Prompt.md Section 5.1, Step 6 — runs after the selection has been
  * applied to Layer 0, so the composite's transparent surround reflects the
- * mask from Select and Mask / OL channel selection.
+ * mask from the Select Subject / OL channel selection.
  */
 function trimToTransparency(doc) {
     doc.trim(TrimType.TRANSPARENT, true, true, true, true);
@@ -305,13 +305,10 @@ function createFinalImageStructure(doc, selectionType) {
     doc.activeLayer = imageLayer;
     if (selectionType === SELECTION_TYPE.OL_CHANNEL) {
         // The operator's hand-made OL channel is used as-is — no Select
-        // Subject, and no Select and Mask refinement on top of it.
+        // Subject and no feather on top of it.
         loadSelectionFromChannel(doc, Config.OL_CHANNEL_NAME);
     } else {
-        selectSubject();
-        // Refines the Select Subject result before masking "Image" — see
-        // Selection.jsx's applySelectAndMask() for the settings.
-        applySelectAndMask(doc);
+        selectSubjectFeathered(doc);
     }
     Utils.log("createFinalImageStructure: source=" + selectionType +
         ", hasActiveSelection=" + Utils.hasActiveSelection(doc));
@@ -334,7 +331,7 @@ function createFinalImageStructure(doc, selectionType) {
  * heal-brush retouching (Sample: All Layers). No mask, no Action Manager —
  * plain doc.artLayers.add(), so nothing here can hit the adjustment-layer
  * creation issue this Photoshop install has (see Master_Prompt.md Section
- * 6's CC group history for that).
+ * 6's color-correction history for that).
  */
 function addRetouchingLayer(doc) {
     var imageLayer = Utils.findLayerByName(doc, "Image");
@@ -358,7 +355,7 @@ function addRetouchingLayer(doc) {
  * Builds the CC (color correction / dodge & burn) adjustment-layer stack
  * directly above "Retouching" (or "Image" if Retouching is missing), for
  * every category, not just Onfigure. See ColorCorrection.jsx's
- * buildColorCorrectionGroup() for the actual construction — this just
+ * buildColorCorrectionLayers() for the actual construction — this just
  * resolves the anchor layer.
  */
 function runColorCorrection(doc) {
@@ -367,7 +364,26 @@ function runColorCorrection(doc) {
         Utils.log("runColorCorrection: no anchor layer ('Retouching'/'Image') found, skipping.");
         return;
     }
-    buildColorCorrectionGroup(doc, anchor);
+    var created = buildColorCorrectionLayers(doc, anchor);
+    if (created > 0) {
+        return;
+    }
+
+    // Scripted creation produced nothing — fall back to the operator's own
+    // recorded Action, which is known to work on this Photoshop install.
+    try {
+        doc.activeLayer = anchor;
+        app.doAction(Config.ADJUSTMENT_LAYERS_ACTION_NAME, Config.ADJUSTMENT_LAYERS_ACTION_SET);
+        Utils.log("runColorCorrection: scripted creation failed; played Action '" +
+            Config.ADJUSTMENT_LAYERS_ACTION_NAME + "' instead.");
+    } catch (e) {
+        Utils.logError("runColorCorrection (Action fallback)", e);
+        Utils.notify(
+            "Adjustment layers could not be created for '" + doc.name + "' (scripting failed and the '" +
+            Config.ADJUSTMENT_LAYERS_ACTION_NAME + "' Action in set '" +
+            Config.ADJUSTMENT_LAYERS_ACTION_SET + "' could not be played): " + e.message
+        );
+    }
 }
 
 /** Zero-pads a number to 2 digits for the group-name timestamp below. */
@@ -650,7 +666,7 @@ function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shado
 
         unlockAndConvertBackgroundLayer(doc);
         convertOtherLayersToSmartObjectsAndHide(doc);
-        var selectionOk = applySelection(doc, selectionType, /* selectAndMaskSettings */ null);
+        var selectionOk = applySelection(doc, selectionType);
         if (!selectionOk) {
             return false;
         }
