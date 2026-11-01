@@ -35,8 +35,63 @@ function isSmartObject(layer) {
  */
 function convertActiveLayerToSmartObject(doc) {
     var desc = new ActionDescriptor();
-    executeAction(stringIDToTypeID("newPlacedLayer"), desc, DialogModes.NO);
+    try {
+        executeAction(stringIDToTypeID("newPlacedLayer"), desc, DialogModes.NO);
+    } catch (e) {
+        logDocumentState(doc, "Convert to Smart Object failed");
+        throw e;
+    }
     return doc.activeLayer;
+}
+
+/**
+ * Logs what the document looks like — mode, depth, layers, channels and the
+ * active layer/channels — so a "command is not currently available" error
+ * can be traced to the file or Photoshop state that caused it.
+ */
+function logDocumentState(doc, reason) {
+    try {
+        var layerInfo = [];
+        for (var i = 0; i < doc.layers.length; i++) {
+            var layer = doc.layers[i];
+            layerInfo.push(layer.name + "(" + layer.typename +
+                (layer.typename === "ArtLayer" ? "/" + layer.kind : "") +
+                (layer.isBackgroundLayer ? "/background" : "") + ")");
+        }
+        var channelInfo = [];
+        for (var c = 0; c < doc.channels.length; c++) {
+            channelInfo.push(doc.channels[c].name);
+        }
+        var activeChannelInfo = [];
+        for (var a = 0; a < doc.activeChannels.length; a++) {
+            activeChannelInfo.push(doc.activeChannels[a].name);
+        }
+        Utils.log("DOC STATE (" + reason + "): " + doc.name + " mode=" + doc.mode +
+            " bits=" + doc.bitsPerChannel + " layers=[" + layerInfo.join(", ") +
+            "] channels=[" + channelInfo.join(", ") + "] activeChannels=[" + activeChannelInfo.join(", ") +
+            "] activeLayer=" + doc.activeLayer.name);
+    } catch (e) {
+        Utils.logError("logDocumentState", e);
+    }
+}
+
+/**
+ * Puts the document into a neutral state before the pipeline starts: no
+ * selection and the composite channels active (not a layer mask or an alpha
+ * channel left selected), so layer commands such as Convert to Smart Object
+ * are available.
+ */
+function resetDocumentState(doc) {
+    try {
+        doc.selection.deselect();
+    } catch (e) {
+        // No selection to clear.
+    }
+    try {
+        doc.activeChannels = doc.componentChannels;
+    } catch (e) {
+        Utils.logError("resetDocumentState (activeChannels)", e);
+    }
 }
 
 /**
@@ -96,9 +151,62 @@ function featherSelection(doc, radiusPx) {
     }
 }
 
-/** Select Subject, then feather the result by Config.SELECTION_FEATHER_PX. */
+/**
+ * Select > Select and Mask applied headlessly via the `smartBrushWorkspace`
+ * event (keys prefixed `smartBrush*`, confirmed from an earlier real capture
+ * on this install). Settings come from Config.SELECT_AND_MASK. Returns false
+ * on failure so the caller can fall back to a plain feather.
+ */
+function applySelectAndMask(doc, settings) {
+    var s = settings;
+    var pixels = charIDToTypeID("#Pxl");
+    var percent = charIDToTypeID("#Prc");
+    var desc = new ActionDescriptor();
+
+    desc.putBoolean(stringIDToTypeID("smartBrushUseSmartRadius"), s.smartRadius);
+    desc.putInteger(stringIDToTypeID("smartBrushRadius"), s.radiusPx);
+    desc.putInteger(stringIDToTypeID("smartBrushSmooth"), s.smoothing);
+    desc.putUnitDouble(stringIDToTypeID("smartBrushFeather"), pixels, s.featherPx);
+    desc.putUnitDouble(stringIDToTypeID("smartBrushContrast"), percent, s.contrastPct);
+    desc.putUnitDouble(stringIDToTypeID("smartBrushShiftEdge"), percent, s.shiftEdgePct);
+    desc.putBoolean(stringIDToTypeID("smartBrushDecontaminate"), false);
+    desc.putUnitDouble(stringIDToTypeID("smartBrushDeconAmount"), percent, 100);
+    desc.putBoolean(stringIDToTypeID("smartBrushUseDeepMatte"), false);
+    desc.putBoolean(stringIDToTypeID("autoTrimap"), false);
+    desc.putBoolean(stringIDToTypeID("sampleAllLayers"), false);
+    desc.putEnumerated(
+        stringIDToTypeID("presetKind"),
+        stringIDToTypeID("presetKindType"),
+        stringIDToTypeID("presetKindCustom")
+    );
+    desc.putEnumerated(
+        stringIDToTypeID("refineEdgeOutput"),
+        stringIDToTypeID("refineEdgeOutput"),
+        stringIDToTypeID("selectionOutputToSelection")
+    );
+
+    try {
+        executeAction(stringIDToTypeID("smartBrushWorkspace"), desc, DialogModes.NO);
+        return true;
+    } catch (e) {
+        Utils.logError("applySelectAndMask", e);
+        return false;
+    }
+}
+
+/**
+ * Select Subject, then refine with Select and Mask (Config.SELECT_AND_MASK).
+ * If that fails, re-establish the selection if it was lost and fall back to
+ * a plain feather so the run still gets a usable, softened edge.
+ */
 function selectSubjectFeathered(doc) {
     selectSubject();
+    if (applySelectAndMask(doc, Config.SELECT_AND_MASK)) {
+        return;
+    }
+    if (!Utils.hasActiveSelection(doc)) {
+        selectSubject();
+    }
     featherSelection(doc, Config.SELECTION_FEATHER_PX);
 }
 

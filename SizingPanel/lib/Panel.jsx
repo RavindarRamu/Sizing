@@ -551,6 +551,25 @@ function buildPanel() {
         for (var i = 0; i < names.length; i++) {
             mainCatList.add("item", names[i]);
         }
+        // removeAll() drops the selection, so restore it if the selected
+        // Main_Category survived the filter; otherwise clear the stale state
+        // (the sub list would otherwise keep filtering a hidden category).
+        if (state.mainCategory) {
+            var kept = null;
+            for (var j = 0; j < mainCatList.items.length; j++) {
+                if (mainCatList.items[j].text === state.mainCategory) {
+                    kept = mainCatList.items[j];
+                    break;
+                }
+            }
+            if (kept) {
+                mainCatList.selection = kept;
+            } else {
+                state.mainCategory = null;
+                state.subCategory = null;
+                state.matchedRow = null;
+            }
+        }
     }
 
     function refreshSubCategoryList() {
@@ -561,6 +580,9 @@ function buildPanel() {
         var sizes = getFilteredSubCategories(state.rows, state.mainCategory, searchInput.text);
         for (var i = 0; i < sizes.length; i++) {
             subCatList.add("item", sizes[i]);
+            if (sizes[i] === state.subCategory) {
+                subCatList.selection = subCatList.items[i];
+            }
         }
     }
 
@@ -637,7 +659,17 @@ function buildPanel() {
 
     searchInput.onChanging = function () {
         refreshMainCategoryList();
+        // Exactly one Main_Category left and none selected: open it so its
+        // matching Sub_Category items show without an extra click.
+        if (!state.mainCategory && mainCatList.items.length === 1) {
+            mainCatList.selection = mainCatList.items[0];
+            mainCatList.onChange();
+            return;
+        }
         refreshSubCategoryList();
+        updateSummaryLine();
+        updateSelectedItemPanel();
+        updatePreviewImage();
     };
 
     mainCatList.onChange = function () {

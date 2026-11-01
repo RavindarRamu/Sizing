@@ -629,6 +629,7 @@ function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shado
         if (!selectionType) {
             return false;
         }
+        resetDocumentState(doc);
 
         // Guide-based crop runs FIRST, before unlockAndConvertBackgroundLayer()
         // converts "Layer 0" to a Smart Object. A Smart Object keeps its full

@@ -184,11 +184,12 @@ function createReflection(doc) {
     // caused: a plain-number translate got interpreted in centimeters,
     // pushing an entire layer off-canvas).
     reflection.translate(UnitValue(0, "px"), UnitValue(deltaY, "px"));
-    reflection.opacity = 40;
+    reflection.opacity = 30;
 
     var grounding = productLayer.duplicate(group, ElementPlacement.INSIDE);
     grounding.name = "Grounding Shadow";
     Utils.deleteLayerMask(doc, grounding);
+    setLayerBlendMode(doc, grounding, "Mltp");
 
     return { reflection: reflection, grounding: grounding };
 }

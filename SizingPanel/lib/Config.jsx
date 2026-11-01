@@ -120,9 +120,19 @@ var Config = (function () {
     // selection from channel").
     var OL_CHANNEL_NAME = "OL";
 
-    // Feather radius (px) applied to every Select Subject selection — no
-    // Select and Mask refinement is run; this is the only edge softening.
+    // Select and Mask refinement applied to every Select Subject selection
+    // (Color Aware refine mode is left at the dialog's last-used setting —
+    // it has no Action Manager key). FEATHER_PX also serves as the plain
+    // Select > Modify > Feather fallback if Select and Mask fails.
     var SELECTION_FEATHER_PX = 0.5;
+    var SELECT_AND_MASK = {
+        smartRadius: true,
+        radiusPx: 1,
+        smoothing: 3,
+        featherPx: SELECTION_FEATHER_PX,
+        contrastPct: 15,
+        shiftEdgePct: -5
+    };
 
 
     // Guide_Mode-driven cropping (CropRequirement.jsx applyGuideCrop) is an
@@ -150,7 +160,8 @@ var Config = (function () {
         SHADOW_OPTIONS: SHADOW_OPTIONS,
         GUIDE_CROP_TAB_LABEL: GUIDE_CROP_TAB_LABEL,
         OL_CHANNEL_NAME: OL_CHANNEL_NAME,
-        SELECTION_FEATHER_PX: SELECTION_FEATHER_PX
+        SELECTION_FEATHER_PX: SELECTION_FEATHER_PX,
+        SELECT_AND_MASK: SELECT_AND_MASK
     };
 
 })();
