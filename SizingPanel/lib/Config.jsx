@@ -118,7 +118,7 @@ var Config = (function () {
     // Selection.jsx: the alpha channel name the "OL" Selection_Type loads
     // its selection from (Master_Prompt.md Section 5.1, Step 3 — "OL take
     // selection from channel").
-    var OL_CHANNEL_NAME = "OL";
+    var OL_CHANNEL_NAME = "ol";
 
     // Select and Mask refinement applied to every Select Subject selection
     // (Color Aware refine mode is left at the dialog's last-used setting —

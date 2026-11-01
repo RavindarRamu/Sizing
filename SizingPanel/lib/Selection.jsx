@@ -212,7 +212,7 @@ function selectSubjectFeathered(doc) {
 
 function findChannelByName(doc, name) {
     for (var i = 0; i < doc.channels.length; i++) {
-        if (doc.channels[i].name === name) {
+        if (doc.channels[i].name.toLowerCase() === name.toLowerCase()) {
             return doc.channels[i];
         }
     }
