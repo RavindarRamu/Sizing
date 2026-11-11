@@ -24,6 +24,20 @@ var Config = (function () {
     // ImageProcessing.jsx / FileSaveClose.jsx resolve output paths from this.
     var LIBRARY_ROOT = new File($.fileName).parent.parent; // .../SizingPanel
 
+    // Per-user writable folder for the log and the Last*.txt caches, kept out
+    // of LIBRARY_ROOT so the library itself can sit on a shared / read-only
+    // location (SharePoint, OneDrive, network drive) without operators
+    // overwriting each other's state. Folder.userData is the OS per-user
+    // application-data directory (~/Library/Application Support, %APPDATA%).
+    var USER_DATA_FOLDER = new Folder(Folder.userData.fsName + "/SizingPanel");
+    try {
+        if (!USER_DATA_FOLDER.exists) {
+            USER_DATA_FOLDER.create();
+        }
+    } catch (e) {
+        // Non-blocking: writes to this folder are already try/caught.
+    }
+
     var CSV_FOLDER = LIBRARY_ROOT.fsName + "/csv";
     var COMPLETED_FOLDER_NAME = "Completed";
 
@@ -35,18 +49,17 @@ var Config = (function () {
 
     // Per-machine cache of the last-selected username, so the same
     // operator isn't re-selecting their own name on every panel launch.
-    // Lives next to SizingPanel.log, not in csv/ (it's local UI state,
-    // not shared team data).
-    var LAST_USER_FILE_PATH = LIBRARY_ROOT.fsName + "/LastUser.txt";
+    // Stored in USER_DATA_FOLDER (local UI state, not shared team data).
+    var LAST_USER_FILE_PATH = USER_DATA_FOLDER.fsName + "/LastUser.txt";
 
     // Per-machine cache of the last-selected category tab, same reasoning
     // as LAST_USER_FILE_PATH — most operators work one category at a time
     // across multiple panel launches.
-    var LAST_TAB_FILE_PATH = LIBRARY_ROOT.fsName + "/LastTab.txt";
+    var LAST_TAB_FILE_PATH = USER_DATA_FOLDER.fsName + "/LastTab.txt";
 
     // Panel.jsx: per-machine "key=value" lines remembering each tab's last
     // Main_Category|Sub_Category pick and the panel's last window size.
-    var LAST_SESSION_FILE_PATH = LIBRARY_ROOT.fsName + "/LastSession.txt";
+    var LAST_SESSION_FILE_PATH = USER_DATA_FOLDER.fsName + "/LastSession.txt";
 
     // Panel.jsx Preview box — reference photo per Main_Category+Sub_Category,
     // named "<Main_Category>__<Sub_Category>.png" (see PreviewImages/README.md).
@@ -144,6 +157,7 @@ var Config = (function () {
         PANEL_VERSION: PANEL_VERSION,
         DEVELOPER_CREDIT: DEVELOPER_CREDIT,
         LIBRARY_ROOT: LIBRARY_ROOT,
+        USER_DATA_FOLDER: USER_DATA_FOLDER,
         CSV_FOLDER: CSV_FOLDER,
         COMPLETED_FOLDER_NAME: COMPLETED_FOLDER_NAME,
         USERNAMES_CSV_PATH: USERNAMES_CSV_PATH,

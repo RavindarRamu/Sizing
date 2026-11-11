@@ -32,7 +32,8 @@ SizingPanel/
 │   ├── validate_csv.py       # pre-flight schema check, run before distributing a CSV update
 │   └── generate_previews.py  # regenerates PreviewImages/previews/*.png, letterboxed to each item's CSV canvas aspect ratio
 ├── PreviewImages/            # reference photos for the panel's Preview box — see PreviewImages/README.md
-└── SizingPanel.log           # created at runtime by Utils.jsx (not committed)
+(runtime files — SizingPanel.log, LastUser/LastTab/LastSession.txt — live in the per-user
+ app-data folder, e.g. ~/Library/Application Support/SizingPanel, not here)
 ```
 
 The full pipeline is implemented end to end: `Panel.jsx` → `Selection.jsx` → `CropRequirement.jsx`/`ImageProcessing.jsx` → `Shadow.jsx` → `FileSaveClose.jsx`, including a live preview thumbnail in the panel. The Solid Color fill and adjustment-layer Action Manager recipes (`ColorCorrection.jsx`) come from a real batchPlay capture on the target Photoshop install, not guesses; `Shadow.jsx`'s Drop Shadow keys are still community-sourced — confirm them against a ScriptListener capture in your Photoshop version before production use.
@@ -62,7 +63,7 @@ never hardcode a tab name.
 
 ## Logging
 
-`Utils.log()` writes to `SizingPanel.log` next to this README. If a user
+`Utils.log()` writes to `SizingPanel.log` in the per-user app-data folder (e.g. `~/Library/Application Support/SizingPanel` on Mac, `%APPDATA%\SizingPanel` on Windows). If a user
 reports a failed run, ask for that file instead of a verbal description —
 `ImageProcessing.jsx` logs the failing step and exception via
 `Utils.logError()`.

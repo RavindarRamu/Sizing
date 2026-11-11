@@ -16,7 +16,7 @@ if (typeof Utils === "undefined") {
 var Utils = (function () {
 
     function logFile() {
-        var f = new File(Config.LIBRARY_ROOT.fsName + "/SizingPanel.log");
+        var f = new File(Config.USER_DATA_FOLDER.fsName + "/SizingPanel.log");
         return f;
     }
 
@@ -52,7 +52,7 @@ var Utils = (function () {
         }
     }
 
-    // Non-blocking write to SizingPanel.log next to the library folder.
+    // Non-blocking write to SizingPanel.log in the per-user data folder.
     function log(message) {
         try {
             var f = logFile();
