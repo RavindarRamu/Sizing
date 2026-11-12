@@ -140,10 +140,10 @@ var Config = (function () {
     var SELECTION_FEATHER_PX = 0.5;
     var SELECT_AND_MASK = {
         smartRadius: true,
-        radiusPx: 1,
-        smoothing: 3,
+        radiusPx: 0,
+        smoothing: 15,
         featherPx: SELECTION_FEATHER_PX,
-        contrastPct: 15,
+        contrastPct: 10,
         shiftEdgePct: -5
     };
 
