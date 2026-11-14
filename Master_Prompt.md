@@ -140,6 +140,8 @@ A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) cho
 
 ### 5.1 Photoshop Processing Steps
 
+**Step 0 — Color profile:** before anything else, every image is converted (Edit > Convert to Profile) to **sRGB IEC61966-2.1** (`Config.COLOR_PROFILE_NAME`), whatever it was tagged with; images already in that profile are skipped. *(Implemented as `convertToWorkingProfile()` in `ImageProcessing.jsx`, called at the start of `processImage()` via Action Manager `convertToProfile` — not `doc.convertProfile()`, which needs the `Intent` enum global. A failure is logged and non-blocking.)*
+
 1. **Unlock and Convert Background Layer** — Unlock the background layer, keep the default name `Layer 0`, convert it to a Smart Object. If a differently-named layer is at the bottom, rename it to `Layer 0`. *(Implemented as `unlockAndConvertBackgroundLayer()` in `Selection.jsx`.)*
 2. **Convert Other Layers** — Any layer other than the bottom layer becomes a Smart Object and is hidden. *(Implemented as `convertOtherLayersToSmartObjectsAndHide()` in `Selection.jsx`.)*
 3. **Select the Selection Method** — choose one of:

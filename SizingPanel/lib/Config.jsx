@@ -138,6 +138,11 @@ var Config = (function () {
     // it has no Action Manager key). FEATHER_PX also serves as the plain
     // Select > Modify > Feather fallback if Select and Mask fails.
     var SELECTION_FEATHER_PX = 0.5;
+    // Working RGB profile every processed image is converted to (Edit > Convert
+    // to Profile) before any other step. Must match Photoshop's profile name
+    // exactly.
+    var COLOR_PROFILE_NAME = "sRGB IEC61966-2.1";
+
     var SELECT_AND_MASK = {
         smartRadius: true,
         radiusPx: 0,
@@ -175,7 +180,8 @@ var Config = (function () {
         GUIDE_CROP_TAB_LABEL: GUIDE_CROP_TAB_LABEL,
         OL_CHANNEL_NAME: OL_CHANNEL_NAME,
         SELECTION_FEATHER_PX: SELECTION_FEATHER_PX,
-        SELECT_AND_MASK: SELECT_AND_MASK
+        SELECT_AND_MASK: SELECT_AND_MASK,
+        COLOR_PROFILE_NAME: COLOR_PROFILE_NAME
     };
 
 })();

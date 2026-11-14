@@ -623,6 +623,42 @@ function applyShadowOption(doc, shadowOptionLabel) {
  * @param {String} aspectRatio       null | "4:5" | "1:1"
  * @param {String} shadowOptionLabel One of Config.SHADOW_OPTIONS' labels, or null/"None" to skip.
  */
+/**
+ * Edit > Convert to Profile -> Config.COLOR_PROFILE_NAME, so every image
+ * ends up in the same profile whatever it was tagged with (or untagged,
+ * CMYK, Gray, ...). Done via Action Manager rather than doc.convertProfile(),
+ * which needs the Intent enum global (same kind of global as AnchorPosition
+ * and BlendMode, found unreliable in this project). Skipped when the
+ * document already has the profile. Returns false (and logs) on failure.
+ */
+function convertToWorkingProfile(doc) {
+    var profile = Config.COLOR_PROFILE_NAME;
+    try {
+        if (doc.colorProfileName === profile) {
+            return true;
+        }
+    } catch (e) {
+        // Fall through and convert anyway.
+    }
+    try {
+        var ref = new ActionReference();
+        ref.putEnumerated(charIDToTypeID("Dcmn"), charIDToTypeID("Ordn"), charIDToTypeID("Trgt"));
+        var desc = new ActionDescriptor();
+        desc.putReference(charIDToTypeID("null"), ref);
+        desc.putString(charIDToTypeID("T   "), profile);
+        desc.putEnumerated(charIDToTypeID("Inte"), charIDToTypeID("Inte"), charIDToTypeID("Clrm"));
+        desc.putBoolean(charIDToTypeID("MpBl"), true);
+        desc.putBoolean(charIDToTypeID("Dthr"), false);
+        desc.putInteger(stringIDToTypeID("sdwM"), 2);
+        executeAction(stringIDToTypeID("convertToProfile"), desc, DialogModes.NO);
+        Utils.log("convertToWorkingProfile: " + doc.name + " -> " + profile);
+        return true;
+    } catch (e) {
+        Utils.logError("convertToWorkingProfile (" + profile + ")", e);
+        return false;
+    }
+}
+
 function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username) {
     try {
         var selectionType = resolveSelectionType(doc, selectionSource);
@@ -630,6 +666,7 @@ function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shado
             return false;
         }
         resetDocumentState(doc);
+        convertToWorkingProfile(doc);
 
         // Guide-based crop runs FIRST, before unlockAndConvertBackgroundLayer()
         // converts "Layer 0" to a Smart Object. A Smart Object keeps its full
