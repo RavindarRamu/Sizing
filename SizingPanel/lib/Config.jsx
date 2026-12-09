@@ -40,6 +40,9 @@ var Config = (function () {
 
     var CSV_FOLDER = LIBRARY_ROOT.fsName + "/csv";
     var COMPLETED_FOLDER_NAME = "Completed";
+    // Copies of source images that carry alpha channels (FileSaveClose.jsx
+    // saveSourceCopyWithAlpha), written next to the source file.
+    var ALPHA_FOLDER_NAME = "Alpha";
 
     // Panel.jsx User dropdown source — a single-column ("Username") CSV,
     // separate from the 7 category CSVs (Master_Prompt.md Section 1: "a
@@ -165,6 +168,7 @@ var Config = (function () {
         USER_DATA_FOLDER: USER_DATA_FOLDER,
         CSV_FOLDER: CSV_FOLDER,
         COMPLETED_FOLDER_NAME: COMPLETED_FOLDER_NAME,
+        ALPHA_FOLDER_NAME: ALPHA_FOLDER_NAME,
         USERNAMES_CSV_PATH: USERNAMES_CSV_PATH,
         LAST_USER_FILE_PATH: LAST_USER_FILE_PATH,
         LAST_TAB_FILE_PATH: LAST_TAB_FILE_PATH,

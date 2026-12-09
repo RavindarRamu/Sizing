@@ -661,6 +661,9 @@ function convertToWorkingProfile(doc) {
 
 function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username) {
     try {
+        // Source image with its alpha channel(s), as it came in — before any sizing.
+        saveSourceCopyWithAlpha(doc);
+
         var selectionType = resolveSelectionType(doc, selectionSource);
         if (!selectionType) {
             return false;

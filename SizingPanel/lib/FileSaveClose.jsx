@@ -63,6 +63,40 @@ function saveAsTiffToCompleted(doc, tiffOptions) {
 }
 
 /**
+ * If the SOURCE document has any alpha channel, saves a copy of the source
+ * image exactly as it is — same pixels, layers and size, alpha channel(s)
+ * kept as real channels — as a .tif in an "Alpha" folder next to the source
+ * file, under the source's own name. Call this before any sizing/scaling.
+ * saveAs(..., asCopy = true) leaves the open document and the original file
+ * untouched. Non-blocking: a failure is logged and the run carries on.
+ * Returns true if a file was written.
+ */
+function saveSourceCopyWithAlpha(doc) {
+    try {
+        if (doc.channels.length <= doc.componentChannels.length) {
+            return false;
+        }
+        var sourceFile = doc.fullName;
+        var baseName = decodeURI(sourceFile.name).replace(/\.[^.]+$/, "");
+        var folder = new Folder(sourceFile.parent.fsName + "/" + Config.ALPHA_FOLDER_NAME);
+        if (!folder.exists) {
+            folder.create();
+        }
+        var target = new File(folder.fsName + "/" + baseName + ".tif");
+        var opts = new TiffSaveOptions();
+        opts.layers = true;
+        opts.alphaChannels = true;
+        opts.embedColorProfile = true;
+        doc.saveAs(target, opts, /* asCopy */ true, Extension.LOWERCASE);
+        Utils.log("saveSourceCopyWithAlpha: saved " + target.fsName);
+        return true;
+    } catch (e) {
+        Utils.logError("saveSourceCopyWithAlpha", e);
+        return false;
+    }
+}
+
+/**
  * Closes doc WITHOUT saving any edits back to the original source file.
  */
 function closeWithoutSaving(doc) {

@@ -140,6 +140,8 @@ A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) cho
 
 ### 5.1 Photoshop Processing Steps
 
+**Step 0a — Source copy with alpha:** if the source image has any alpha channel, a copy of it exactly as it is (layers and alpha channel(s) kept, original size) is saved as `<source name>.tif` in an `Alpha` folder next to the source (`Config.ALPHA_FOLDER_NAME`), before any sizing or scaling. *(Implemented as `saveSourceCopyWithAlpha()` in `FileSaveClose.jsx`, called first in `processImage()`; saved with `asCopy = true`; failures are logged and non-blocking.)*
+
 **Step 0 — Color profile:** before anything else, every image is converted (Edit > Convert to Profile) to **sRGB IEC61966-2.1** (`Config.COLOR_PROFILE_NAME`), whatever it was tagged with; images already in that profile are skipped. *(Implemented as `convertToWorkingProfile()` in `ImageProcessing.jsx`, called at the start of `processImage()` via Action Manager `convertToProfile` — not `doc.convertProfile()`, which needs the `Intent` enum global. A failure is logged and non-blocking.)*
 
 1. **Unlock and Convert Background Layer** — Unlock the background layer, keep the default name `Layer 0`, convert it to a Smart Object. If a differently-named layer is at the bottom, rename it to `Layer 0`. *(Implemented as `unlockAndConvertBackgroundLayer()` in `Selection.jsx`.)*
