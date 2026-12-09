@@ -1,14 +1,14 @@
 Main_Category,Sub_Category,Width,Width_Unit,Height,Height_Unit,Resolution,Top,Top_Unit,Bottom,Bottom_Unit,Left,Left_Unit,Right,Right_Unit,Vertical_Alignment,Horizontal_Alignment,Selection_Type,Comments,Guide_Mode
-MD_Full_0G,800*1000,800,pxls,1000,pxls,300,,pxls,25,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension,None
-MD_Full_0G,900*1125,900,pxls,1125,pxls,300,,pxls,30,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MD_Full_0G,1000*1250,1000,pxls,1250,pxls,300,,pxls,35,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MD_Full_0G,1200*1500,1200,pxls,1500,pxls,300,,pxls,50,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MD_Full_0G,2000*2000,2000,pxls,2000,pxls,300,,pxls,100,pxls,,,,pxls,Bottom,Center,Select Subject,Standad As per SOP,None
-MD_Above_1G,800*1000,800,pxls,1000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,If images received low dimension,Top
-MD_Above_1G,900*1125,900,pxls,1125,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,Top
-MD_Above_1G,1000*1250,1000,pxls,1250,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,Top
-MD_Above_1G,1200*1500,1200,pxls,1500,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,Top
-MD_Above_1G,2000*2000,2000,pxls,2000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,Standad As per SOP,Top
+MD_Full_0G,800*1000,800,pxls,1000,pxls,300,,pxls,25,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MD_Full_0G,900*1125,900,pxls,1125,pxls,300,,pxls,30,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MD_Full_0G,1000*1250,1000,pxls,1250,pxls,300,,pxls,35,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MD_Full_0G,1200*1500,1200,pxls,1500,pxls,300,,pxls,50,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MD_Full_0G,2000*2000,2000,pxls,2000,pxls,300,,pxls,100,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MD_Above_1G,800*1000,800,pxls,1000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Top
+MD_Above_1G,900*1125,900,pxls,1125,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Top
+MD_Above_1G,1000*1250,1000,pxls,1250,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Top
+MD_Above_1G,1200*1500,1200,pxls,1500,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Top
+MD_Above_1G,2000*2000,2000,pxls,2000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Top
 MD_Below_1G,800*1000,800,pxls,1000,pxls,300,,pxls,25,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,Bottom
 MD_Below_1G,900*1125,900,pxls,1125,pxls,300,,pxls,30,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,Bottom
 MD_Below_1G,1000*1250,1000,pxls,1250,pxls,300,,pxls,35,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,Bottom
@@ -19,13 +19,18 @@ MD_Between_2G,900*1125,900,pxls,1125,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Cen
 MD_Between_2G,1000*1250,1000,pxls,1250,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Between
 MD_Between_2G,1200*1500,1200,pxls,1500,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Between
 MD_Between_2G,2000*2000,2000,pxls,2000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,Between
-MODEL_HOODIE,800*1000,800,pxls,1000,pxls,300,25,pxls,25,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension,None
-MODEL_HOODIE,900*1125,900,pxls,1125,pxls,300,30,pxls,30,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_HOODIE,1000*1250,1000,pxls,1250,pxls,300,35,pxls,35,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_HOODIE,1200*1500,1200,pxls,1500,pxls,300,50,pxls,50,pxls,,,,pxls,Bottom,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_HOODIE,2000*2000,2000,pxls,2000,pxls,300,100,pxls,100,pxls,,,,pxls,Bottom,Center,Select Subject,Standad As per SOP,None
-MODEL_DETAIL,800*1000,800,pxls,1000,pxls,300,,pxls,,pxls,,,,pxls,Center,Center,Select Subject,If images received low dimension,None
-MODEL_DETAIL,900*1125,900,pxls,1125,pxls,300,,pxls,,pxls,,,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_DETAIL,1000*1250,1000,pxls,1250,pxls,300,,pxls,,pxls,,,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_DETAIL,1200*1500,1200,pxls,1500,pxls,300,,pxls,,pxls,,,,pxls,Center,Center,Select Subject,If images received low dimension use this dimention,None
-MODEL_DETAIL,2000*2000,2000,pxls,2000,pxls,300,,pxls,,pxls,,,,pxls,Center,Center,Select Subject,Standad As per SOP,None
+MODEL_HOODIE,800*1000,800,pxls,1000,pxls,300,25,pxls,25,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MODEL_HOODIE,900*1125,900,pxls,1125,pxls,300,30,pxls,30,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MODEL_HOODIE,1000*1250,1000,pxls,1250,pxls,300,35,pxls,35,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MODEL_HOODIE,1200*1500,1200,pxls,1500,pxls,300,50,pxls,50,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MODEL_HOODIE,2000*2000,2000,pxls,2000,pxls,300,100,pxls,100,pxls,,pxls,,pxls,Bottom,Center,Select Subject,,None
+MODEL_DETAIL,800*1000,800,pxls,1000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_DETAIL,900*1125,900,pxls,1125,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_DETAIL,1000*1250,1000,pxls,1250,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_DETAIL,1200*1500,1200,pxls,1500,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_DETAIL,2000*2000,2000,pxls,2000,pxls,300,,pxls,,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_RL_PRIMARY,800*1000,800,pxls,1000,pxls,300,25,pxls,25,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_RL_PRIMARY,900*1125,900,pxls,1125,pxls,300,30,pxls,30,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_RL_PRIMARY,1000*1250,1000,pxls,1250,pxls,300,35,pxls,35,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_RL_PRIMARY,1200*1500,1200,pxls,1500,pxls,300,50,pxls,50,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
+MODEL_RL_PRIMARY,2000*2000,2000,pxls,2000,pxls,300,100,pxls,100,pxls,,pxls,,pxls,Center,Center,Select Subject,,None
