@@ -296,7 +296,7 @@ Apply two stacked Drop Shadow layer effects to the same shadow layer (Photoshop 
 | Setting | Value |
 |---|---|
 | Blend Mode | Multiply |
-| Opacity | 35% *(tuned down from the original 70% spec value after production testing)* |
+| Opacity | 20% *(tuned down from the original 70% spec value, first to 35% and then to 20%, after production testing)* |
 | Use Global Light | On |
 | Angle | 90° |
 | Distance | 30 px |
