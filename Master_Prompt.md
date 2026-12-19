@@ -12,15 +12,10 @@ Build a Photoshop scripting panel called **"Sizing Panel"** ("Sizing and Structu
 - **Reference assets:** A sample panel screenshot (attached) defines the exact UI to replicate. A sample CSV (with reference columns) defines the exact data structure per category.
 - **User list:** A predefined list of usernames, sourced from a `.csv` file, populates the panel's User dropdown.
 
-The panel must handle **7 distinct image categories**, each with its own independent CSV configuration file:
+The panel handles **2 image categories**, each with its own independent CSV configuration file (Euro, Cheshire, Still/Off-Figure, Marketplace and Photography were removed):
 
 1. Vendor
 2. On-Figure
-3. Euro
-4. Cheshire
-5. Still/Off-Figure
-6. Marketplace
-7. Photography
 
 ## 2. Script Architecture Requirements
 
@@ -41,7 +36,7 @@ Each file must be independently maintainable — a change to one category's crop
 
 ## 3. CSV Data Structure
 
-Each of the 7 categories maintains its own independent CSV file, following a common column structure:
+Each of the 2 categories maintains its own independent CSV file, following a common column structure:
 
 `Main_Category, Sub_Category, Width, Width_Unit, Height, Height_Unit, Resolution, Top, Top_Unit, Bottom, Bottom_Unit, Left, Left_Unit, Right, Right_Unit, Vertical_Alignment, Horizontal_Alignment, Selection_Type, Comments, Guide_Mode`
 
@@ -67,14 +62,9 @@ Build the panel UI to match the attached screenshot exactly, titled **"Sizing an
 - If Submit is clicked with no user selected: alert **"Please select a username."**
 
 ### 4.3 Category Tabs
-Horizontal tab bar with 7 tabs, each loading its own corresponding CSV data source:
+Horizontal tab bar with 2 tabs, each loading its own corresponding CSV data source:
 - Onfigure
 - Vendor Chrome
-- Euro
-- Cheshire
-- Still_Off Figure
-- Marketplace
-- Photography
 
 ### 4.4 Search Bar
 - Full-width search input directly below the tabs
@@ -112,7 +102,7 @@ Horizontal tab bar with 7 tabs, each loading its own corresponding CSV data sour
 - Selecting a Main_Category dynamically updates the Sub_Category list
 - Selecting a Sub_Category dynamically updates the Preview and Selected Item details
 - All values (Canvas, Margins, Align, Resolution, Comments) are pulled live from the active category's CSV
-- Each of the 7 tabs maintains its own independent CSV, sharing the same column structure
+- Each of the 2 tabs maintains its own independent CSV, sharing the same column structure
 
 ### 4.8 Fluid layout and remembered session
 - **Fluid layout:** the window is created resizeable and opens at ~62% x 78% of the primary screen (clamped 760x560 minimum, 1400x1000 maximum, and never taller than the screen) so it works from a 14" laptop to a 32" monitor on Mac and Windows. Every container uses `["fill","fill"]` alignment, so the Main/Sub category lists grow with the window and a scrollbar only appears when a list genuinely has more rows than fit. The preview image stays at its native pixel size (previews are baked at `PREVIEW_TARGET_WIDTH`); its fitted size is cached and re-applied on resize without touching disk.
@@ -171,9 +161,8 @@ A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) cho
 
 ## 6. CropRequirement.jsx — On-Figure Cropping Rules
 
-**Scope: this entire section applies only to the Onfigure tab.** The other 6
-categories (Vendor, Euro, Cheshire, Still/Off-Figure, Marketplace,
-Photography) do not use Guide_Mode-driven cropping — `applyGuideCrop()` must
+**Scope: this entire section applies only to the Onfigure tab.** The other
+category (Vendor) does not use Guide_Mode-driven cropping — `applyGuideCrop()` must
 no-op for any tab other than Onfigure, so calling it unconditionally from
 `ImageProcessing.jsx` is always safe.
 
@@ -356,7 +345,7 @@ Section 2, plus a validator and version stamp:
 | `lib/Config.jsx` | Single source of truth for the panel version, the tab → CSV filename map (`CATEGORY_TABS`), the canonical CSV column list, and the `Guide_Mode` → required-guide-count table. No other file should hardcode a category tab name, CSV filename, or column name. |
 | `lib/Utils.jsx` | Centralized `notify()` (alert + log) and `log()`/`logError()`. Every operator-facing message goes through `Utils.notify()` so wording stays consistent and every alert is captured in `SizingPanel.log` for support triage. |
 | `tools/validate_csv.py` | Pre-flight schema validator, run before distributing a CSV update: checks header columns match exactly, `Guide_Mode` is a valid value, numeric fields parse, and there are no duplicate Main_Category/Sub_Category rows. A bad row would otherwise break every one of the 100+ users simultaneously, since crop logic is fully CSV-driven. |
-| `csv/*.csv` | One header-templated CSV per tab (`ONFIGURE.csv`, `VENDOR.csv`, `EURO.csv`, `CHESHIRE.csv`, `STILL_OFF_FIGURE.csv`, `MARKETPLACE.csv`, `PHOTOGRAPHY.csv`), all sharing the exact column list from Section 3. |
+| `csv/*.csv` | One header-templated CSV per tab (`ONFIGURE.csv`, `VENDOR.csv`), all sharing the exact column list from Section 3. |
 | `README.md` | Maps every spec section to its file, and documents the add-a-category / add-a-tab workflow so the process survives beyond any one developer. |
 
 **Practices baked into the scaffold:**

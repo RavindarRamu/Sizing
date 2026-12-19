@@ -2,11 +2,11 @@
 """
 validate_csv.py
 ---------------------------------------------------------------------
-Pre-flight check for the 7 category CSVs before they go out to the
+Pre-flight check for the category CSVs before they go out to the
 100+ user team. Run this after editing any CSV in SizingPanel/csv/ and
 before distributing an update.
 
-Checks (for the 7 category CSVs):
+Checks (for the category CSVs):
   1. Header row matches the canonical column list exactly (order + names).
   2. Guide_Mode is one of: None, Top, Bottom, Between (or blank -> None).
   3. Numeric fields (Width, Height, Resolution, Top, Bottom, Left, Right)

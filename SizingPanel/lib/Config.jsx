@@ -45,7 +45,7 @@ var Config = (function () {
     var ALPHA_FOLDER_NAME = "Alpha";
 
     // Panel.jsx User dropdown source — a single-column ("Username") CSV,
-    // separate from the 7 category CSVs (Master_Prompt.md Section 1: "a
+    // separate from the 2 category CSVs (Master_Prompt.md Section 1: "a
     // list of usernames in .csv format").
     var USERNAMES_CSV_FILE = "USERS.csv";
     var USERNAMES_CSV_PATH = CSV_FOLDER + "/" + USERNAMES_CSV_FILE;
@@ -85,12 +85,7 @@ var Config = (function () {
     // file needs to change (see CropRequirement.jsx Guide_Mode logic).
     var CATEGORY_TABS = [
         { label: "Onfigure",        csvFile: "ONFIGURE.csv" },
-        { label: "Vendor Chrome",   csvFile: "VENDOR.csv" },
-        { label: "Euro",            csvFile: "EURO.csv" },
-        { label: "Cheshire",        csvFile: "CHESHIRE.csv" },
-        { label: "Still_Off Figure",csvFile: "STILL_OFF_FIGURE.csv" },
-        { label: "Marketplace",     csvFile: "MARKETPLACE.csv" },
-        { label: "Photography",     csvFile: "PHOTOGRAPHY.csv" }
+        { label: "Vendor Chrome",   csvFile: "VENDOR.csv" }
     ];
 
     var GUIDE_MODES = {

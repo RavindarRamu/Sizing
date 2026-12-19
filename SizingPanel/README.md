@@ -20,14 +20,9 @@ SizingPanel/
 │   ├── Shadow.jsx            # 5 shadow/reflection options
 │   └── FileSaveClose.jsx     # save-to-Completed / close-without-saving
 ├── csv/
-│   ├── ONFIGURE.csv          # one CSV per category tab — ONFIGURE.csv is populated with real reference rows; the rest are header-only templates
+│   ├── ONFIGURE.csv          # one CSV per category tab (Onfigure, Vendor Chrome)
 │   ├── VENDOR.csv
-│   ├── EURO.csv
-│   ├── CHESHIRE.csv
-│   ├── STILL_OFF_FIGURE.csv
-│   ├── MARKETPLACE.csv
-│   ├── PHOTOGRAPHY.csv
-│   └── USERS.csv             # Panel.jsx's User dropdown source — single "Username" column, separate schema from the 7 above
+│   └── USERS.csv             # Panel.jsx's User dropdown source — single "Username" column, separate schema from the 2 above
 ├── tools/
 │   ├── validate_csv.py       # pre-flight schema check, run before distributing a CSV update
 │   └── generate_previews.py  # regenerates PreviewImages/previews/*.png, letterboxed to each item's CSV canvas aspect ratio

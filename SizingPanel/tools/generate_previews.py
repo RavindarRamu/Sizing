@@ -19,7 +19,7 @@ PreviewImages/ (not PreviewImages/previews/), and re-run this script.
 
 The crop ratio for each item (portrait, landscape, square, whatever) is
 looked up automatically from that Main_Category/Sub_Category's row across
-all 7 category CSVs in ../csv/ — nothing else needs editing. Each preview is
+all category CSVs in ../csv/ — nothing else needs editing. Each preview is
 letterboxed on white to match its CSV row's own canvas aspect ratio (Width x
 Height), NOT the source photo's aspect ratio — so what's shown in the panel
 is a true preview of the target canvas shape, not just a cropped photo

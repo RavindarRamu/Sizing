@@ -7,9 +7,8 @@
  * valid Guide_Mode (Config.GUIDE_MODES).
  *
  * SCOPE: this guide-based crop pipeline applies ONLY to the "Onfigure" tab
- * (Config.GUIDE_CROP_TAB_LABEL). The other 6 categories (Vendor, Euro,
- * Cheshire, Still/Off-Figure, Marketplace, Photography) do not use
- * Guide_Mode cropping — applyGuideCrop() is a documented no-op for them.
+ * (Config.GUIDE_CROP_TAB_LABEL). The other category (Vendor)
+ * does not use Guide_Mode cropping — applyGuideCrop() is a documented no-op for them.
  *
  * Spec reference: Master_Prompt.md, Section 6.
  * -----------------------------------------------------------------------
