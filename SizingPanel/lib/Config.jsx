@@ -104,7 +104,6 @@ var Config = (function () {
 
     var TIFF_OPTIONS = {
         lzwCompression: false,
-        colorProfile: "sRGB IEC61966-2.1",
         embedColorProfile: true,
         byteOrder: "IBM" // cross-platform default; both macOS and Windows Photoshop read either order
     };
@@ -159,7 +158,6 @@ var Config = (function () {
     return {
         PANEL_VERSION: PANEL_VERSION,
         DEVELOPER_CREDIT: DEVELOPER_CREDIT,
-        LIBRARY_ROOT: LIBRARY_ROOT,
         USER_DATA_FOLDER: USER_DATA_FOLDER,
         CSV_FOLDER: CSV_FOLDER,
         COMPLETED_FOLDER_NAME: COMPLETED_FOLDER_NAME,
