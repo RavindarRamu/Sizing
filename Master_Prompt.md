@@ -69,6 +69,7 @@ Horizontal tab bar with 2 tabs, each loading its own corresponding CSV data sour
 ### 4.4 Search Bar
 - Full-width search input directly below the tabs
 - Typing a keyword (e.g., "Umbrella") filters and displays matching results across both `Main_Category` and `Sub_Category` lists
+- The selected `Main_Category` (and `Sub_Category`) stays highlighted while it still matches the keyword; if it is filtered out the selection is cleared. When exactly one `Main_Category` remains and none is selected, it opens automatically so its matching `Sub_Category` items show. *(Implemented in `Panel.jsx`'s `refreshMainCategoryList()` / `refreshSubCategoryList()` / `searchInput.onChanging`.)*
 
 ### 4.5 Three-Column Layout
 
@@ -110,7 +111,7 @@ Horizontal tab bar with 2 tabs, each loading its own corresponding CSV data sour
 
 ### 4.9 Selection source (Auto / Select Subject / OL channel)
 A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) chooses where the subject selection comes from:
-- **Auto** (default): uses the document's alpha channel named `OL` (`Config.OL_CHANNEL_NAME`) if it exists, otherwise Select Subject. Decided per document, so "Apply to all open images" handles a mixed batch.
+- **Auto** (default): uses the document's alpha channel named `ol` (`Config.OL_CHANNEL_NAME`; matched case-insensitively, so an existing `OL` channel is also found) if it exists, otherwise Select Subject. Decided per document, so "Apply to all open images" handles a mixed batch.
 - **Select Subject**: always Select Subject (refined with Select and Mask), ignoring any OL channel.
 - **OL channel (Alpha)**: always the OL channel; a document without one is skipped with an alert naming the file — never a silent fallback.
 
@@ -132,7 +133,7 @@ A "Selection source" dropdown (remembered in `LastSession.txt` as `source=`) cho
 
 **Step 0a — Source copy with alpha:** if the source image has any alpha channel, a copy of it exactly as it is (layers and alpha channel(s) kept, original size) is saved as `<source name>.tif` in an `Alpha` folder next to the source (`Config.ALPHA_FOLDER_NAME`), before any sizing or scaling. *(Implemented as `saveSourceCopyWithAlpha()` in `FileSaveClose.jsx`, called first in `processImage()`; saved with `asCopy = true`; failures are logged and non-blocking.)*
 
-**Step 0 — Color profile:** before anything else, every image is converted (Edit > Convert to Profile) to **sRGB IEC61966-2.1** (`Config.COLOR_PROFILE_NAME`), whatever it was tagged with; images already in that profile are skipped. *(Implemented as `convertToWorkingProfile()` in `ImageProcessing.jsx`, called at the start of `processImage()` via Action Manager `convertToProfile` — not `doc.convertProfile()`, which needs the `Intent` enum global. A failure is logged and non-blocking.)*
+**Step 0 — Color profile:** *(runs after the document state is reset — no selection, composite RGB channels active — via `resetDocumentState()` in `Selection.jsx`; if Convert to Smart Object fails, `logDocumentState()` logs the document's mode, layers and channels for diagnosis.)*  before anything else, every image is converted (Edit > Convert to Profile) to **sRGB IEC61966-2.1** (`Config.COLOR_PROFILE_NAME`), whatever it was tagged with; images already in that profile are skipped. *(Implemented as `convertToWorkingProfile()` in `ImageProcessing.jsx`, called at the start of `processImage()` via Action Manager `convertToProfile` — not `doc.convertProfile()`, which needs the `Intent` enum global. A failure is logged and non-blocking.)*
 
 1. **Unlock and Convert Background Layer** — Unlock the background layer, keep the default name `Layer 0`, convert it to a Smart Object. If a differently-named layer is at the bottom, rename it to `Layer 0`. *(Implemented as `unlockAndConvertBackgroundLayer()` in `Selection.jsx`.)*
 2. **Convert Other Layers** — Any layer other than the bottom layer becomes a Smart Object and is hidden. *(Implemented as `convertOtherLayersToSmartObjectsAndHide()` in `Selection.jsx`.)*
