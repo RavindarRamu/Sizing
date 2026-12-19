@@ -140,6 +140,17 @@ var Config = (function () {
     // exactly.
     var COLOR_PROFILE_NAME = "sRGB IEC61966-2.1";
 
+    // Photoshop Action played on every document after the Shadow/Reflection and
+    // margin-guide steps, before layer grouping and save (ImageProcessing.jsx
+    // runStandardsAction). The .atn ships inside the library so the whole
+    // team runs the same version; it is loaded once if the set isn't already
+    // in the Actions panel.
+    var STANDARDS_ACTION = {
+        file: LIBRARY_ROOT.fsName + "/actions/Standards.atn",
+        setName: "2027_Workflow",
+        actionName: "Standards"
+    };
+
     var SELECT_AND_MASK = {
         smartRadius: true,
         radiusPx: 0,
@@ -178,7 +189,8 @@ var Config = (function () {
         OL_CHANNEL_NAME: OL_CHANNEL_NAME,
         SELECTION_FEATHER_PX: SELECTION_FEATHER_PX,
         SELECT_AND_MASK: SELECT_AND_MASK,
-        COLOR_PROFILE_NAME: COLOR_PROFILE_NAME
+        COLOR_PROFILE_NAME: COLOR_PROFILE_NAME,
+        STANDARDS_ACTION: STANDARDS_ACTION
     };
 
 })();

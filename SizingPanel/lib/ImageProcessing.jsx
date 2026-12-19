@@ -659,6 +659,63 @@ function convertToWorkingProfile(doc) {
     }
 }
 
+/** True if the Actions panel already holds a set with this name. */
+function actionSetIsLoaded(setName) {
+    for (var i = 1; i < 500; i++) {
+        try {
+            var ref = new ActionReference();
+            ref.putIndex(stringIDToTypeID("actionSet"), i);
+            var desc = executeActionGet(ref);
+            if (desc.getString(stringIDToTypeID("name")) === setName) {
+                return true;
+            }
+        } catch (e) {
+            return false; // ran past the last set
+        }
+    }
+    return false;
+}
+
+/**
+ * Plays Config.STANDARDS_ACTION on doc, with the Retouching layer active so
+ * its layers land directly above Retouching: loads actions/Standards.atn first if
+ * its set isn't in the Actions panel yet (so each run doesn't add a duplicate
+ * set), then plays the action. Failures are logged and the operator is told,
+ * but the run carries on so the file is still saved.
+ */
+function runStandardsAction(doc) {
+    var cfg = Config.STANDARDS_ACTION;
+    try {
+        app.activeDocument = doc;
+        if (!actionSetIsLoaded(cfg.setName)) {
+            var atn = new File(cfg.file);
+            if (!atn.exists) {
+                Utils.log("runStandardsAction: action file not found: " + atn.fsName);
+                Utils.notify("The Standards action file is missing:\n" + atn.fsName);
+                return false;
+            }
+            app.load(atn);
+        }
+        // The action adds its layers above whatever layer is active. Without
+        // this they landed inside the Shadow/Reflection group (the last layer
+        // touched), so target "Retouching" — falling back to "Image" — to put
+        // them directly above it, at the top level.
+        var anchor = Utils.findLayerByName(doc, "Retouching") || Utils.findLayerByName(doc, "Image");
+        if (anchor) {
+            doc.activeLayer = anchor;
+        } else {
+            Utils.log("runStandardsAction: no 'Retouching' / 'Image' layer to anchor on; playing on the active layer.");
+        }
+        app.doAction(cfg.actionName, cfg.setName);
+        Utils.log("runStandardsAction: played '" + cfg.actionName + "' from '" + cfg.setName + "' on " + doc.name);
+        return true;
+    } catch (e) {
+        Utils.logError("runStandardsAction", e);
+        Utils.notify("The Standards action failed on " + doc.name + ": " + e.message);
+        return false;
+    }
+}
+
 function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shadowOptionLabel, username) {
     try {
         // Source image with its alpha channel(s), as it came in — before any sizing.
@@ -763,6 +820,10 @@ function processImage(doc, tabLabel, csvRow, selectionSource, aspectRatio, shado
         applyShadowOption(doc, shadowOptionLabel);
 
         addMarginGuides(doc, csvRow);
+
+        // Operator's Standards action — before grouping so any layers it adds
+        // land inside the <username>_DDMM group and are saved in the TIFF.
+        runStandardsAction(doc);
 
         groupNonBackgroundLayers(doc, username);
 
